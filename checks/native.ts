@@ -1,6 +1,6 @@
 // The checks of the native shell, read from the project's files (nothing is built or run):
 //
-//   native-menu  a desktop app's Tauri shell sets a menu bar of its own (src/menu.rs, set with `.menu(`) and never
+//   native-menu  a desktop app's Tauri shell sets a menu bar of its own (src/menu.rs, set with `.menu(` on the builder or `set_menu(` in its setup) and never
 //                the framework's default (`Menu::default`).
 //   app-icon     one designed icon source (src-tauri/icons-source.svg or .png) that is not the stance's placeholder,
 //                every platform's icon file present, and none of them the placeholder's.
@@ -45,13 +45,13 @@ export async function nativeFindings(
         file: rel("src/lib.rs"),
         message: "the shell uses the framework's default menu: design the menu bar (App, Edit, View, Window, Help)",
       });
-    } else if (menu === null || !/\.menu\s*\(/.test(lib)) {
+    } else if (menu === null || !/(\.menu|\bset_menu)\s*\(/.test(lib)) {
       out.push({
         check: "native-menu",
         level: "problem",
         file: rel("src/lib.rs"),
         message:
-          "the shell sets no menu bar of its own: add src/menu.rs (the stance's template has one) and set it with .menu(...) on the builder",
+          "the shell sets no menu bar of its own: add src/menu.rs (the stance's template has one) and set it with .menu(...) on the builder or set_menu(...) in its setup",
       });
     }
   }

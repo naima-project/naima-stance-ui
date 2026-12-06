@@ -58,6 +58,18 @@ Deno.test("the native-menu check wants a menu bar of the shell's own, never the 
     await Deno.writeTextFile(lib, (await Deno.readTextFile(lib)).replace(".menu(|app| menu::build(app))", ""));
   });
   assert(none.some((m) => m.startsWith("native-menu: the shell sets no menu bar of its own")), JSON.stringify(none));
+  // A shell that sets its menu in its setup, as a shell whose menu needs the running app does, has one of its own.
+  const inSetup = await shell(async (d) => {
+    const lib = join(d, "src-tauri/src/lib.rs");
+    await Deno.writeTextFile(
+      lib,
+      (await Deno.readTextFile(lib)).replace(
+        ".menu(|app| menu::build(app))",
+        ".setup(|app| { app.set_menu(menu::build(app.handle())?)?; Ok(()) })",
+      ),
+    );
+  });
+  assertEquals(inSetup.filter((m) => m.startsWith("native-menu")), []);
   const dflt = await shell(async (d) => {
     const lib = join(d, "src-tauri/src/lib.rs");
     await Deno.writeTextFile(lib, (await Deno.readTextFile(lib)).replace("menu::build(app)", "Menu::default(app)"));
