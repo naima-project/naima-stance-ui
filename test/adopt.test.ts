@@ -19,11 +19,13 @@ Deno.test("a project adopts the stance, keeps its edits, and sees what changed",
     const fs = await runChecks(project, ["tokens", "contrast", "no-raw-literals", "component-imports"]);
     assertEquals(fs.filter((f) => f.level === "problem"), []);
 
-    // The project edits a widget: a second copy refuses to overwrite it, and status names it.
+    // The project edits a widget the stance has not changed: an update keeps the project's version, and status names it.
     await Deno.writeTextFile(`${project}/src/lib/ui/components/Card.svelte`, "<section></section>\n");
-    await assertRejects(() => adopt(project, {}), Error, "src/lib/ui/components/Card.svelte");
+    const kept = await adopt(project, {});
+    assert(!kept.some((l) => l.includes("Card.svelte")));
+    assertEquals(await Deno.readTextFile(`${project}/src/lib/ui/components/Card.svelte`), "<section></section>\n");
     assert((await status(project)).includes("changed in the project: src/lib/ui/components/Card.svelte"));
-    // Unless told to.
+    // Unless told to overwrite it.
     assert((await adopt(project, { force: true })).includes("updated src/lib/ui/components/Card.svelte"));
     assert((await status(project)).includes("nothing changed on either side"));
   } finally {
@@ -153,6 +155,115 @@ Deno.test("run as a command with --project, adoption writes in that project, wha
     }).output();
     assertEquals(r.code, 0, new TextDecoder().decode(r.stderr));
     await Deno.stat(`${project}/stance-ui.json`);
+  } finally {
+    await Deno.remove(project, { recursive: true });
+  }
+});
+
+const sha256 = async (bytes: Uint8Array<ArrayBuffer>) =>
+  Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))).map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+/** A project that adopted the stance, with Card.svelte as an older version of the stance's, which `base` hands back. */
+async function olderCopy(project: string) {
+  await adopt(project, { scaffold: false });
+  const path = `${project}/src/lib/ui/components/Card.svelte`;
+  const current = await Deno.readTextFile(path);
+  const lines = current.split("\n").filter((l, i, all) => l !== "" || i < all.length - 1);
+  assert(lines.length >= 2, "Card.svelte has more than one line");
+  const base = lines.slice(0, -1).join("\n") + "\n";
+  const bytes = new TextEncoder().encode(base);
+  const record = JSON.parse(await Deno.readTextFile(`${project}/stance-ui.json`));
+  record.files["src/lib/ui/components/Card.svelte"].sha256 = await sha256(bytes);
+  await Deno.writeTextFile(`${project}/stance-ui.json`, JSON.stringify(record));
+  await Deno.writeTextFile(path, base);
+  return { path, base, current, last: lines.at(-1)!, get: () => Promise.resolve(bytes) };
+}
+
+Deno.test("a file changed by the stance and by the project is merged three ways over the copy recorded", async () => {
+  const project = await Deno.makeTempDir();
+  try {
+    const old = await olderCopy(project);
+    await Deno.writeTextFile(old.path, "<!-- the project's line -->\n" + old.base);
+    const lines = await adopt(project, { scaffold: false, base: old.get });
+    assert(lines.includes("merged src/lib/ui/components/Card.svelte"));
+    assertEquals(await Deno.readTextFile(old.path), "<!-- the project's line -->\n" + old.current);
+    // The next update has the new copy as its base, and nothing to merge.
+    assert((await adopt(project, { scaffold: false })).every((l) => !l.includes("Card.svelte")));
+  } finally {
+    await Deno.remove(project, { recursive: true });
+  }
+});
+
+Deno.test("a real conflict stops the update with nothing written, and names the files and how to keep them", async () => {
+  const project = await Deno.makeTempDir();
+  try {
+    const old = await olderCopy(project);
+    await Deno.writeTextFile(old.path, old.base + "<!-- another last line -->\n");
+    await Deno.writeTextFile(`${project}/tokens/contrast.json`, "{}\n");
+    const before = await Deno.readTextFile(`${project}/stance-ui.json`);
+    const error = await assertRejects(
+      () => adopt(project, { scaffold: false, base: old.get }),
+      Error,
+      "Nothing was written",
+    );
+    assert(error.message.includes("src/lib/ui/components/Card.svelte") && error.message.includes("--own"));
+    assertEquals(await Deno.readTextFile(old.path), old.base + "<!-- another last line -->\n");
+    assertEquals(await Deno.readTextFile(`${project}/stance-ui.json`), before);
+  } finally {
+    await Deno.remove(project, { recursive: true });
+  }
+});
+
+Deno.test("files the project owns on purpose are remembered, left alone by every update and never asked about", async () => {
+  const project = await Deno.makeTempDir();
+  try {
+    const old = await olderCopy(project);
+    await Deno.writeTextFile(old.path, old.base + "<!-- another last line -->\n");
+    const lines = await adopt(project, {
+      scaffold: false,
+      base: old.get,
+      own: ["src/lib/ui/components/Card.svelte", "tokens/"],
+    });
+    assert(lines.some((l) => l.startsWith("left alone, the project's own:")));
+    assertEquals(await Deno.readTextFile(old.path), old.base + "<!-- another last line -->\n");
+    const record = JSON.parse(await Deno.readTextFile(`${project}/stance-ui.json`));
+    assertEquals(record.owned, ["src/lib/ui/components/Card.svelte", "tokens"]);
+    // Remembered: the next update is given nothing, and still leaves them.
+    await Deno.writeTextFile(`${project}/tokens/contrast.json`, "{}\n");
+    await adopt(project, { scaffold: false, base: old.get });
+    assertEquals(await Deno.readTextFile(`${project}/tokens/contrast.json`), "{}\n");
+    const said = await status(project);
+    assert(said.some((l) => l.startsWith("the project's own, left alone by updates:")));
+    assert(
+      !said.some((l) =>
+        !l.startsWith("the project's own") && (l.includes("contrast.json") || l.includes("Card.svelte"))
+      ),
+    );
+    // Taken back, the file is the stance's again, and the conflict is a conflict again.
+    await assertRejects(
+      () => adopt(project, { scaffold: false, base: old.get, disown: ["src/lib/ui/components/Card.svelte"] }),
+      Error,
+      "Card.svelte",
+    );
+  } finally {
+    await Deno.remove(project, { recursive: true });
+  }
+});
+
+Deno.test("a file the project changed and the stance did not is kept by an update, named by status, and overwritten only with --force", async () => {
+  const project = await Deno.makeTempDir();
+  try {
+    await adopt(project, { scaffold: false });
+    await Deno.writeTextFile(`${project}/src/lib/ui/components/Card.svelte`, "<section></section>\n");
+    const kept = await adopt(project, { scaffold: false });
+    assert(!kept.some((l) => l.includes("Card.svelte")));
+    assertEquals(await Deno.readTextFile(`${project}/src/lib/ui/components/Card.svelte`), "<section></section>\n");
+    assert((await status(project)).includes("changed in the project: src/lib/ui/components/Card.svelte"));
+    assert(
+      (await adopt(project, { scaffold: false, force: true })).includes("updated src/lib/ui/components/Card.svelte"),
+    );
+    assert((await status(project)).includes("nothing changed on either side"));
   } finally {
     await Deno.remove(project, { recursive: true });
   }

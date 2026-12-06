@@ -4,6 +4,8 @@
 //
 //   deno task adopt --project <dir> [--mood white] [--to src/lib/ui] [--parts study,list] [--tauri] [--server] [--force] [--no-scaffold] [--no-install]
 //                                                                    copy (or update) the stance
+//   deno task adopt --project <dir> --own <path>[,<path>]           the project owns these files or folders on purpose: updates leave them alone
+//                                                                    (--disown takes them back)
 //   deno task adopt --project <dir> --only <stance path>[,<path>]   take only these files or folders of the stance
 //   deno task adopt --project <dir> --status                        what changed, here and there
 //
@@ -60,6 +62,9 @@ interface Record {
   platforms?: { tauri: boolean; server: boolean; mcp?: boolean };
   /** The parts of the widget set the project took besides its components, by folder (PARTS). */
   parts?: string[];
+  /** Files and folders the project owns on purpose (its desktop shell under its own name, the mood board it chose):
+   * an update leaves them alone, without asking. Paths in the project, files or folders. */
+  owned?: string[];
   /** Every copied file, by its path in the project: where it came from, its sha256 as copied, and, when it was taken
    * with --only, the commit it came from (the others came from `stance.commit`). */
   files: { [path: string]: { from: string; sha256: string; commit?: string } };
@@ -207,6 +212,59 @@ async function loadRecord(project: string): Promise<Record | null> {
 
 const json = (v: unknown) => JSON.stringify(v, null, 2) + "\n";
 
+const normalized = (paths: readonly string[] | undefined) =>
+  (paths ?? []).map((p) => posix.normalize(p.trim()).replace(/^\.\//, "").replace(/\/+$/, "")).filter((p) =>
+    p && p !== "."
+  );
+
+/** Whether `dest`, a path of the project, is one of the paths the project owns, or under one. */
+const isOwned = (owned: readonly string[], dest: string) => owned.some((o) => dest === o || dest.startsWith(`${o}/`));
+
+/**
+ * The stance's file `from` as it was at `commit`: what the project's copy was made from, the base of a three-way merge.
+ * Null when that commit or file is not in this checkout of the stance and cannot be fetched.
+ */
+async function baseOf(commit: string, from: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  const at = commit.replace(/\+changes$/, "");
+  if (!/^[0-9a-f]{40}$/.test(at)) return null;
+  const show = () =>
+    new Deno.Command("git", { args: ["-C", STANCE, "show", `${at}:${from}`], stdout: "piped", stderr: "null" })
+      .output();
+  let out = await show();
+  if (!out.success) {
+    await new Deno.Command("git", {
+      args: ["-C", STANCE, "fetch", "--quiet", "origin", at],
+      stdout: "null",
+      stderr: "null",
+    })
+      .output();
+    out = await show();
+  }
+  return out.success ? new Uint8Array(out.stdout) : null;
+}
+
+/** Merges the project's file with the stance's new one over their common base, as git does: the text, or null on a conflict. */
+async function threeWay(
+  mine: Uint8Array<ArrayBuffer>,
+  base: Uint8Array<ArrayBuffer>,
+  theirs: Uint8Array<ArrayBuffer>,
+): Promise<Uint8Array<ArrayBuffer> | null> {
+  const dir = await Deno.makeTempDir({ prefix: "stance-merge-" });
+  try {
+    await Deno.writeFile(`${dir}/mine`, mine);
+    await Deno.writeFile(`${dir}/base`, base);
+    await Deno.writeFile(`${dir}/theirs`, theirs);
+    const r = await new Deno.Command("git", {
+      args: ["merge-file", "-p", `${dir}/mine`, `${dir}/base`, `${dir}/theirs`],
+      stdout: "piped",
+      stderr: "null",
+    }).output();
+    return r.code === 0 ? new Uint8Array(r.stdout) : null;
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+}
+
 /**
  * The scaffold's files, path in the project → content: the configuration made here from the stance's own
  * (its exact package versions, its compiler options), and the templates of scaffold/, their imports of the
@@ -342,6 +400,12 @@ export async function adopt(
     only?: string[];
     /** Parts of the widget set to take besides its components (PARTS), with those they need. */
     parts?: string[];
+    /** Paths of the project it owns on purpose, from now on: an update leaves them alone. */
+    own?: string[];
+    /** Paths the project no longer owns: an update takes them again. */
+    disown?: string[];
+    /** The stance's file as it was at a commit, the base of a merge: git's, unless a test gives its own. */
+    base?: (commit: string, from: string) => Promise<Uint8Array<ArrayBuffer> | null>;
   },
 ): Promise<string[]> {
   const before = await loadRecord(project);
@@ -365,36 +429,73 @@ export async function adopt(
     throw new Error(`--only updates a copy: ${RECORD} records none, so adopt the stance whole first`);
   }
   const head = (await git("rev-parse", "HEAD")) + ((await git("status", "--porcelain")) !== "" ? "+changes" : "");
+  const owned = [
+    ...new Set(
+      [...normalized(before?.owned), ...normalized(opts.own)].filter((p) => !normalized(opts.disown).includes(p)),
+    ),
+  ].sort();
   const lines: string[] = [];
   const conflicts: string[] = [];
+  // What is written, decided for every file before any is: path in the project → its new content.
+  const writes = new Map<string, Uint8Array<ArrayBuffer>>();
+  const merged: string[] = [];
+  let left = 0;
   // With --only, the files not taken keep what the record says of them.
   const record: Record["files"] = only ? { ...before!.files } : {};
   for (const [from, dest] of files) {
     const src = await Deno.readFile(`${STANCE}/${from}`);
+    const srcSha = await sha(src);
+    if (isOwned(owned, dest)) {
+      // The project's own: not copied, not compared, not asked about.
+      left++;
+      if (before?.files[dest]) record[dest] = before.files[dest];
+      continue;
+    }
     const there = await read(`${project}/${dest}`);
     const copied = before?.files[dest]?.sha256;
-    if (there && (await sha(there)) !== (await sha(src))) {
-      // A file the project has changed since the copy, or one that was never ours: not overwritten silently.
-      if (!copied || (await sha(there)) !== copied) conflicts.push(dest);
+    record[dest] = { from, sha256: srcSha, ...(only ? { commit: head } : {}) };
+    if (!there) {
+      writes.set(dest, src);
+      continue;
     }
-    record[dest] = { from, sha256: await sha(src), ...(only ? { commit: head } : {}) };
+    const hereSha = await sha(there);
+    if (hereSha === srcSha) continue;
+    if (opts.force) {
+      writes.set(dest, src);
+      continue;
+    }
+    if (copied && srcSha === copied) continue; // the stance did not change it: the project's version stays
+    if (copied && hereSha === copied) {
+      writes.set(dest, src); // the project did not change it: the stance's new version
+      continue;
+    }
+    // Changed on both sides: merged three ways over the copy recorded, when that can be had; else a conflict.
+    const base = copied
+      ? await (opts.base ?? baseOf)(before?.files[dest]?.commit ?? before!.stance.commit, from)
+      : null;
+    const text = base && (await sha(base)) === copied ? await threeWay(there, base, src) : null;
+    if (text) {
+      writes.set(dest, text);
+      merged.push(dest);
+    } else conflicts.push(dest);
   }
-  if (conflicts.length && !opts.force) {
+  if (conflicts.length) {
     throw new Error(
-      `these files differ from what the stance copied, so the project changed them (or they were never the stance's):\n  ${
+      `these files were changed by the project and by the stance, and could not be merged (or they were never the stance's):\n  ${
         conflicts.join("\n  ")
-      }\nmerge by hand, or rerun with --force to overwrite them`,
+      }\nNothing was written. Resolve them in the project by hand, keep them as the project's own with --own ${
+        conflicts.join(",")
+      }, or rerun with --force to overwrite them`,
     );
   }
-  for (const [from, dest] of files) {
+  for (const [dest, bytes] of writes) {
     const target = `${project}/${dest}`;
     await Deno.mkdir(dirname(target), { recursive: true });
-    const src = await Deno.readFile(`${STANCE}/${from}`);
-    const there = await read(target);
-    if (there && (await sha(there)) === (await sha(src))) continue;
-    await Deno.writeFile(target, src);
-    lines.push(`${there ? "updated" : "copied"} ${dest}`);
+    const had = await read(target);
+    await Deno.writeFile(target, bytes);
+    lines.push(`${had ? (merged.includes(dest) ? "merged" : "updated") : "copied"} ${dest}`);
   }
+  if (left) lines.push(`left alone, the project's own: ${left} file(s)`);
   // Files the stance no longer has are left in place, and named.
   for (const dest of Object.keys(before?.files ?? {})) {
     if (!record[dest]) lines.push(`no longer in the stance, kept: ${dest}`);
@@ -406,7 +507,7 @@ export async function adopt(
     const took = withNeeds([...parts, ...named]);
     await Deno.writeTextFile(
       `${project}/${RECORD}`,
-      json({ ...before!, ...(took.length ? { parts: took } : {}), files: record }),
+      json({ ...before!, ...(took.length ? { parts: took } : {}), ...(owned.length ? { owned } : {}), files: record }),
     );
     lines.push(`recorded ${files.size} file(s) of stance ui at ${head.slice(0, 12)} in ${RECORD}`);
     return lines;
@@ -430,6 +531,7 @@ export async function adopt(
     to,
     platforms,
     ...(parts.length ? { parts } : {}),
+    ...(owned.length ? { owned } : {}),
     files: record,
     check: before?.check
       ? { ...(before.check as object), ...(platforms.mcp ? { transitions: kept ?? transitions } : {}) }
@@ -509,7 +611,9 @@ export async function status(project: string): Promise<string[]> {
   const lines = [
     `copied from stance ui ${record.stance.version} (${record.stance.commit.slice(0, 12)}), mood ${record.mood}`,
   ];
+  const owned = normalized(record.owned);
   for (const [dest, { from, sha256 }] of Object.entries(record.files)) {
+    if (isOwned(owned, dest)) continue;
     const here = await read(`${project}/${dest}`);
     const there = await read(`${STANCE}/${from}`);
     if (!here) lines.push(`removed in the project: ${dest}`);
@@ -517,6 +621,7 @@ export async function status(project: string): Promise<string[]> {
     if (!there) lines.push(`gone from the stance: ${from}`);
     else if ((await sha(there)) !== sha256) lines.push(`newer in the stance: ${from} → ${dest}`);
   }
+  if (owned.length) lines.push(`the project's own, left alone by updates: ${owned.join(", ")}`);
   if (lines.length === 1) lines.push("nothing changed on either side");
   lines.push(...await checkedLines(project, await loadConfig(project)));
   return lines;
@@ -560,6 +665,8 @@ if (import.meta.main) {
       scaffold: !args.includes("--no-scaffold"),
       only: arg("--only")?.split(","),
       parts: arg("--parts")?.split(","),
+      own: arg("--own")?.split(","),
+      disown: arg("--disown")?.split(","),
     });
     for (const l of lines) console.log(l);
     if (!args.includes("--status") && !args.includes("--no-install") && !args.includes("--only")) {
