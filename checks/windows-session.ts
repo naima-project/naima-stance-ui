@@ -105,4 +105,8 @@ export async function stopInSession(l: SessionLaunch): Promise<void> {
 }
 
 /** Whether someone is signed in to this machine's desktop; null when it cannot be told. */
-export const signedIn = async () => desktopSignedIn(await run("quser", []));
+export const signedIn = async () => {
+  const q = await run("quser", []);
+  // quser exits with an error and no list when no one is signed in: the app would never start in a desktop session.
+  return !q.ok && !q.out.trim() ? false : desktopSignedIn(q);
+};

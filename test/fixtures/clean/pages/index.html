@@ -45,6 +45,12 @@
       inline-size: min(100%, 16rem);
       box-sizing: border-box;
     }
+    h1,
+    button,
+    label {
+      -webkit-user-select: none;
+      user-select: none;
+    }
     main {
       max-width: 40rem;
       margin-inline: auto;
@@ -62,5 +68,8 @@
       <input id="name" autocomplete="name" />
       <button type="button">Save</button>
     </main>
+      <script>
+      document.addEventListener("contextmenu", (e) => e.preventDefault());
+    </script>
   </body>
 </html>
