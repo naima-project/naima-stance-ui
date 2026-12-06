@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Zoom and reload
+
+`Zoom` (`src/lib/zoom/`, copied to `<to>/zoom/`) is the standard zoom of an app: Cmd or Ctrl with +, - and 0 move the
+reader's text size along a ladder from 80% to 300%, scaling the type and everything sized in rem (the layout reflows up
+to its maximum width, the page is not scaled as a picture), set on the root as a percentage with `--text-scale`; the
+level is kept per user. Cmd or Ctrl R asks the app to reload its data through `reload`, never the page, so local UI state
+stays. `ZoomIndicator` shows the level briefly as a status. `documentZoom`, `savedZoom` and `listenZoomKeys` wire a page.
+
 ### Compact controls for a fine pointer
 
 `Button` and `Dropdown` take `density="compact"`: under a fine pointer (a mouse or pen) the control is `--size-compact`

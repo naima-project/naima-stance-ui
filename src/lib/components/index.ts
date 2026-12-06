@@ -21,3 +21,4 @@ export { default as ThemeSwitch } from "./ThemeSwitch.svelte";
 export { default as Draggable } from "./Draggable.svelte";
 export { default as Pannable } from "./Pannable.svelte";
 export { default as Auth } from "./Auth.svelte";
+export { default as ZoomIndicator } from "./ZoomIndicator.svelte";

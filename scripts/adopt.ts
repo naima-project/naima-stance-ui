@@ -143,7 +143,7 @@ async function plan(
   };
   await widgets("");
   files.set("src/lib/store/store.svelte.ts", `${to}/store/store.svelte.ts`);
-  for (const dir of ["theme", "auth", "uicard"]) {
+  for (const dir of ["theme", "auth", "uicard", "zoom"]) {
     for await (const e of Deno.readDir(`${STANCE}/src/lib/${dir}`)) {
       if (e.isFile) files.set(`src/lib/${dir}/${e.name}`, `${to}/${dir}/${e.name}`);
     }
