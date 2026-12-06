@@ -2,7 +2,7 @@
 // the stance's version and commit, and the sha256 of every file as copied. Later runs compare against that
 // record, so an update never overwrites a file the project changed without saying so.
 //
-//   deno task adopt --project <dir> [--mood white] [--to src/lib/ui] [--parts study,list] [--tauri] [--server] [--force] [--no-scaffold] [--no-install]
+//   deno task adopt --project <dir> [--mood white] [--to src/lib/ui] [--parts study,list] [--tauri] [--server] [--force] [--scaffold | --no-scaffold] [--no-install]
 //                                                                    copy (or update) the stance
 //   deno task adopt --project <dir> --own <path>[,<path>]           the project owns these files or folders on purpose: updates leave them alone
 //                                                                    (--disown takes them back)
@@ -34,8 +34,10 @@
 // deno.json (tasks tokens, dev, build, check, test), package.json (the npm packages at the stance's exact
 // versions), tsconfig.json, vite.config.ts, index.html, .gitignore, and a minimal app wired to the store
 // (src/main.ts, src/App.svelte, src/app.svelte.ts, a counter machine in src/machines/ and its test in test/).
-// A scaffold file already in the project is never overwritten, only named as skipped; --no-scaffold skips them
-// all. Last, the chosen mood board is built, both themes, into <to>/tokens.css. Run as a command, it then installs
+// A scaffold file already in the project is never overwritten, only named as skipped. The scaffold is laid down on the
+// first adoption only: an update of a project that has adopted the stance never writes its demo files (the counter
+// machine and its test), which the project may have deleted or replaced by its own; --scaffold asks for it again
+// and --no-scaffold skips it on the first adoption. Last, the chosen mood board is built, both themes, into <to>/tokens.css. Run as a command, it then installs
 // the project's npm packages (deno install, with the Deno that runs it) when the project has a package.json, so the
 // checks that follow find them in place, and Playwright's Chromium for the browser checks when this machine has no copy
 // of the pinned build (checks/chromium.ts), into the project's gitignored .stance-ui/browsers/; --no-install leaves
@@ -153,6 +155,8 @@ async function plan(
       if (e.isFile) files.set(`src/lib/${dir}/${e.name}`, `${to}/${dir}/${e.name}`);
     }
   }
+  // The plain modules the widgets import from beside their folder (the popup's placement and dismissal).
+  for (const f of ["popover.ts", "anchor.ts", "anchor.css"]) files.set(`src/lib/${f}`, `${to}/${f}`);
   files.set("src/lib/chrome.ts", `${to}/chrome.ts`);
   files.set("src/lib/platform/bridge.ts", `${to}/platform/bridge.ts`);
   // The bridge's old name, deprecated: it re-exports bridge.ts, for one more release.
@@ -396,6 +400,7 @@ export async function adopt(
     tauri?: boolean;
     server?: boolean;
     mcp?: boolean;
+    /** Whether to lay down the scaffold: by default on the first adoption only; true asks for it on an update. */
     scaffold?: boolean;
     /** Paths of the stance, files or folders: only these are taken. */
     only?: string[];
@@ -538,7 +543,7 @@ export async function adopt(
       ? { ...(before.check as object), ...(platforms.mcp ? { transitions: kept ?? transitions } : {}) }
       : {
         tokens: "tokens",
-        widgets: [`${to}/components`],
+        widgets: [`${to}/components`, ...["popover.ts", "anchor.ts", "anchor.css"].map((f) => `${to}/${f}`)],
         components: ["src"],
         store: [`${to}/store/store.svelte.ts`],
         allowImports: [...new Set(parts.flatMap((p) => PARTS[p]!.imports))].sort(),
@@ -569,7 +574,7 @@ export async function adopt(
       "asked: should agents read and act on the app as an MCP server, through its store and the same transitions the user's buttons call (agent parity, rule 27)? Answer with --mcp or --no-mcp; until then it is not set up",
     );
   }
-  if (opts.scaffold !== false) {
+  if (opts.scaffold ?? !before) {
     lines.push(...await scaffold(project, to, platforms.tauri, platforms.mcp === true, parts));
   }
   if (platforms.mcp) lines.push(await writeRegistry(project, out.check as { transitions: typeof transitions }));
@@ -663,7 +668,7 @@ if (import.meta.main) {
       tauri: args.includes("--tauri"),
       server: args.includes("--server"),
       mcp: args.includes("--mcp") ? true : args.includes("--no-mcp") ? false : undefined,
-      scaffold: !args.includes("--no-scaffold"),
+      scaffold: args.includes("--no-scaffold") ? false : args.includes("--scaffold") ? true : undefined,
       only: arg("--only")?.split(","),
       parts: arg("--parts")?.split(","),
       own: arg("--own")?.split(","),

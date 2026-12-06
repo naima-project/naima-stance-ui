@@ -124,9 +124,19 @@ Deno.test("an empty folder adopts the stance, builds, and passes every check wit
 
     // Run again, the scaffold is the project's: nothing of it is overwritten, and each file is named as skipped.
     await Deno.writeTextFile(`${project}/index.html`, "<!doctype html>\n");
-    const again = await adopt(project, {});
+    const again = await adopt(project, { scaffold: true });
     assert(again.includes("skipped index.html: the project has one"));
     assertEquals(await Deno.readTextFile(`${project}/index.html`), "<!doctype html>\n");
+
+    // An update never writes the demo files back: the project deleted them, or has its own app.
+    await Deno.remove(`${project}/src/machines/counter.ts`);
+    await Deno.remove(`${project}/src/machines/counter.svelte.ts`);
+    await Deno.remove(`${project}/test/counter.test.ts`);
+    const updated = await adopt(project, {});
+    assert(updated.every((l) => !/^(created|skipped) /.test(l)), updated.join("\n"));
+    for (const f of ["src/machines/counter.ts", "src/machines/counter.svelte.ts", "test/counter.test.ts"]) {
+      assertEquals(await Deno.stat(`${project}/${f}`).then(() => true, () => false), false);
+    }
   } finally {
     await Deno.remove(project, { recursive: true });
   }

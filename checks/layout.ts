@@ -393,6 +393,14 @@ export function checkLayout(file: string, source: string): Finding[] {
   });
   const ofDrawing = (styleOwner: Node) => drawing.has(rootName(styleOwner) ?? "");
 
+  // The document's root element: the reader's own text size is written to it as a percentage (the zoom), which is
+  // the reader's setting scaling the text, not a position or a box's size.
+  const isDocumentRoot = (n: Node) => memberName(n) === "documentElement" && rootName(n) === "document";
+  const roots = new Set<string>();
+  walk(p.scripts, (n) => {
+    if (n.type === "VariableDeclarator" && n.id?.type === "Identifier" && isDocumentRoot(n.init)) roots.add(n.id.name);
+  });
+  const ofRoot = (el: Node) => isDocumentRoot(el) || (el?.type === "Identifier" && roots.has(el.name));
   // The script's writes to a style.
   walk(p.scripts, (n, fns) => {
     if (n.type === "AssignmentExpression" && n.left?.type === "MemberExpression" && ofDrawing(n.left.object)) return;
@@ -417,7 +425,9 @@ export function checkLayout(file: string, source: string): Finding[] {
       if (memberName(callee) === "setProperty" && memberName(callee.object) === "style") {
         const name = n.arguments?.[0]?.type === "Literal" ? String(n.arguments[0].value) : null;
         const what = carries(n.arguments?.[1]);
-        if (name && LAYOUT_CSS.has(name)) {
+        if (name === "font-size" && ofRoot(callee.object.object)) {
+          // the document's text size, set by the reader
+        } else if (name && LAYOUT_CSS.has(name)) {
           report(level, n, `sets ${name} on a style in script: place and size it with CSS, not a script${tail}`);
         } else if (name?.startsWith("--") && what) {
           report(

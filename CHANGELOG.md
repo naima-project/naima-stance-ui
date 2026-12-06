@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Adoption fixes
+
+An update of a project that has adopted the stance never writes the scaffold's demo files (the counter machine and its test)
+back; the scaffold is laid down on the first adoption, and `--scaffold` asks for it again. The widget set's plain modules
+(`popover.ts`, `anchor.ts`, `anchor.css`) are copied beside its components and named in the project's check
+configuration, so the widgets that import them pass `component-imports` and build. The scaffold's page loads the set's
+`controls.css` and `text-scale.css`, so interface text is not selectable. The check `layout-in-css` accepts the reader's
+text size written to the document's root, which is what the zoom does.
+
 ### Zoom and reload
 
 `Zoom` (`src/lib/zoom/`, copied to `<to>/zoom/`) is the standard zoom of an app: Cmd or Ctrl with +, - and 0 move the

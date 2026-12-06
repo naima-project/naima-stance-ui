@@ -159,3 +159,23 @@ Deno.test("a pannable's vertical zoom drag reports a travel too, and a style it 
 <div bind:this={river}><Pannable onzoomdrag={zoom} /></div>`;
   assertEquals(problems("src/F.svelte", src), []);
 });
+
+Deno.test("the reader's text size written to the document's root is not a layout; another box's font-size is", () => {
+  const root = `const root = document.documentElement;\nroot.style.setProperty("font-size", "120%");\n`;
+  assertEquals(problems("src/zoom.svelte.ts", `<script lang="ts">${root}</script>`), []);
+  assertEquals(
+    problems(
+      "src/zoom.svelte.ts",
+      `<script lang="ts">document.documentElement.style.setProperty("font-size", "120%");</script>`,
+    ),
+    [],
+  );
+  assertEquals(
+    problems(
+      "src/Bad.svelte",
+      `<script lang="ts">const box = document.body;\nbox.style.setProperty("font-size", "9px");</script>`,
+    )
+      .length,
+    1,
+  );
+});

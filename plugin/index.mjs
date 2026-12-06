@@ -394,6 +394,10 @@ export default function stanceUi(options = {}, api = {}) {
         { name: "--no-mcp", says: "record the answer no to that question: none of it is set up" },
         { name: "--force", says: "overwrite files the project changed since they were copied" },
         {
+          name: "--scaffold",
+          says: "on an update, lay down the files a new project needs (an update never does by itself)",
+        },
+        {
           name: "--no-scaffold",
           says: "copy the stance only, without the files a new project needs to build, test and run",
         },
