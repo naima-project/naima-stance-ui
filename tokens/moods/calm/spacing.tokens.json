@@ -65,6 +65,13 @@
         "unit": "rem"
       }
     },
+    "compact": {
+      "$value": {
+        "value": 1.9,
+        "unit": "rem"
+      },
+      "$description": "The height of a compact control under a fine pointer (a mouse or pen): about 27 CSS px at the root's 90%, above the 24 px target size; a coarse pointer keeps the touch size."
+    },
     "icon": {
       "$value": {
         "value": 1,

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Compact controls for a fine pointer
+
+`Button` and `Dropdown` take `density="compact"`: under a fine pointer (a mouse or pen) the control is `--size-compact`
+tall (1.9rem, a new token in every mood board) instead of the control size; under a coarse pointer it keeps the touch
+size, so the finger rule holds. `Button` takes `pressed` to be a toggle (drawn with the accent, `aria-pressed`). A
+`Dropdown` choice takes `hint` (quiet text at the row's end), `group` (a heading before it) and `rule` (a separator).
+
 ### One filter in the list, spans of days, chapters, compact rows and a second line
 
 `List` filters by three kinds of thing, all in its one `view`: the values of a facet, the spans of days of a `Range`
