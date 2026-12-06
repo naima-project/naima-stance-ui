@@ -1,0 +1,16 @@
+{
+  "check": {
+    "tokens": "tokens",
+    "widgets": [],
+    "components": [],
+    "store": [],
+    "tsconfig": null,
+    "pages": [
+      { "name": "embedded app", "path": "pages/embedded.html" },
+      { "name": "closed panel", "path": "pages/closed.html" },
+      { "name": "hidden content", "path": "pages/hidden.html" },
+      { "name": "skipped rendering", "path": "pages/skipped.html" },
+      { "name": "reset button", "path": "pages/reset.html" }
+    ]
+  }
+}

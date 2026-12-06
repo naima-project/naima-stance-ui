@@ -187,6 +187,8 @@ async function tabWalk(page: import("playwright").Page): Promise<{ stops: FocusS
       if ((el as HTMLButtonElement).disabled || el.closest("[inert]")) continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0 || getComputedStyle(el).visibility === "hidden") continue;
+      // Content that is not rendered (a closed details, content-visibility: hidden) may still have a box: it cannot be focused.
+      if (!el.checkVisibility()) continue;
       // In a group of radio buttons, Tab reaches one and the arrow keys the others.
       if (el instanceof HTMLInputElement && el.type === "radio" && el.name) {
         const group = document.querySelectorAll(`input[type=radio][name="${CSS.escape(el.name)}"]`);
@@ -289,8 +291,14 @@ function columnProblems(page: import("playwright").Page, max: number): Promise<s
     const r = main.getBoundingClientRect();
     const left = r.left + parseFloat(cs.paddingLeft);
     const right = r.right - parseFloat(cs.paddingRight);
-    const panel = document.querySelector("[data-slot=panel]");
-    const origin = panel ? panel.getBoundingClientRect().right : 0;
+    // The panel beside the main landmark is the frame's: one inside a main (an app embedded in the page, such as a
+    // preview or a thumbnail) belongs to that app. One that is not drawn, closed to no width, or off the window's left
+    // edge, leaves no space to centre in: the column is then centred in the window.
+    const panel = [...document.querySelectorAll("[data-slot=panel]")].find((p) =>
+      !p.closest("main, [role=main]") && p.checkVisibility()
+    );
+    const box = panel?.getBoundingClientRect();
+    const origin = box && box.width >= 1 ? Math.max(0, box.right) : 0;
     if (right - left > limit) {
       return [
         `the main column is ${

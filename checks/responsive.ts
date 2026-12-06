@@ -90,6 +90,8 @@ export function cutOff(page: Page): Promise<string[]> {
     for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
       const cs = getComputedStyle(el);
       if (cs.display === "none" || cs.visibility === "hidden") continue;
+      // What is hidden from assistive technology or inert, a picture cropped to its box for instance, is placed on purpose.
+      if (el.closest("[aria-hidden=true], [inert]") || !el.checkVisibility()) continue;
       // A box of 1 px or less is hidden on purpose (the visually hidden pattern); one outside the window is off-screen.
       if (el.clientWidth <= 1 || el.clientHeight <= 1) continue;
       const r = el.getBoundingClientRect();
@@ -116,7 +118,10 @@ export function overlaps(page: Page): Promise<string[]> {
       const cs = getComputedStyle(el);
       if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") continue;
       // Labels drawn inside a chart (SVG) or hidden from assistive technology are placed on purpose.
-      if (el.closest("svg, [aria-hidden=true]")) continue;
+      if (el.closest("svg, [aria-hidden=true], [inert]")) continue;
+      // Content that is not rendered (a closed details, content-visibility: hidden) is laid out by ranges where it
+      // would stand if it were shown: over the text after it.
+      if (!el.checkVisibility()) continue;
       // A bar fixed to the window, or a popup placed by its anchor, lies over the content by design.
       let pinned = false;
       for (let a: Element | null = el; a && !pinned; a = a.parentElement) {
@@ -166,6 +171,18 @@ export function overlaps(page: Page): Promise<string[]> {
 export function fixedType(page: Page): Promise<string[]> {
   return page.evaluate((nameSource) => {
     const name = new Function(`return ${nameSource}`)() as (el: Element) => string;
+    // Chromium answers with the old size for an element whose rendering is skipped off screen (content-visibility: auto,
+    // which the media check asks long lists for): such a subtree is drawn for the reading, then left as it was.
+    const skipping: [HTMLElement, string, string][] = [];
+    for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
+      if (getComputedStyle(el).contentVisibility !== "auto") continue;
+      skipping.push([
+        el,
+        el.style.getPropertyValue("content-visibility"),
+        el.style.getPropertyPriority("content-visibility"),
+      ]);
+      el.style.setProperty("content-visibility", "visible", "important");
+    }
     const els = [...document.body.querySelectorAll<HTMLElement>("*")].filter((el) => {
       const cs = getComputedStyle(el);
       return cs.display !== "none" && cs.visibility !== "hidden" &&
@@ -184,6 +201,10 @@ export function fixedType(page: Page): Promise<string[]> {
     root.style.removeProperty("font-size");
     still.remove();
     if (had) root.style.setProperty("font-size", had);
+    for (const [el, value, priority] of skipping) {
+      if (value) el.style.setProperty("content-visibility", value, priority);
+      else el.style.removeProperty("content-visibility");
+    }
     const fixed = new Map<string, { n: number; from: number; to: number }>();
     els.forEach((el, i) => {
       if (after[i] >= before[i] * 1.9) return;
@@ -662,7 +683,10 @@ export function cssProblems(dump: CssDump, hasEdgeBars: boolean): Problem[] {
         .test(r.css) &&
       !/^(?:a|button)(?::|$)/.test(r.selector.trim())
     ) hover.push(r.selector);
-    if (/backdrop-filter/.test(r.css)) backdrop = true;
+    // A value that blurs or filters: not none, nor a keyword that resets (Chromium expands `all: unset` into every property).
+    for (const m of r.css.matchAll(/(?:^|[{;\s])(?:-webkit-)?backdrop-filter\s*:\s*([^;}]+)/g)) {
+      if (!/^(?:none|unset|initial|inherit|revert|revert-layer)\s*(?:!important)?$/i.test(m[1].trim())) backdrop = true;
+    }
     if (/env\(\s*safe-area-inset/.test(r.css)) safeArea = true;
   }
   for (const [q, subs] of viewportMedia) {

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hidden content</title>
+    <style>
+    body {
+      margin: 0;
+      font-family: system-ui;
+    }
+    .thumb {
+      width: 6rem;
+      height: 1.5rem;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    details ul {
+      margin: 0;
+    }
+    :focus-visible {
+      outline: 2px solid #2f6fde;
+      outline-offset: 2px;
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hidden content</h1>
+      <div class="thumb" aria-hidden="true">A thumbnail cropped to its box, whose text is longer than the box.</div>
+      <div class="thumb" inert>An inert copy cropped to its box, whose text is longer than the box.</div>
+      <details>
+        <summary>How this is computed</summary>
+        <ul>
+          <li>First line of the folded list.</li>
+          <li>Second line of the folded list.</li>
+          <li>Third line of the folded list.</li>
+        </ul>
+        <button type="button">Inside the fold</button>
+      </details>
+      <p>The line after the folded list.</p>
+    </main>
+  </body>
+</html>

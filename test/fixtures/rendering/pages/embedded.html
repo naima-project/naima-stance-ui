@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Embedded app</title>
+    <style>
+    body {
+      margin: 0;
+      font-family: system-ui;
+    }
+    main {
+      max-width: 40rem;
+      margin-inline: auto;
+      padding: 0 1rem;
+    }
+    .app {
+      display: flex;
+    }
+    .app aside {
+      width: 12rem;
+      flex: none;
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>A page that embeds an app</h1>
+      <div class="app" aria-hidden="true" inert>
+        <aside data-slot="panel">The embedded app's panel</aside>
+        <div>The embedded app</div>
+      </div>
+    </main>
+  </body>
+</html>
