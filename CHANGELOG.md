@@ -17,6 +17,15 @@ tall (1.9rem, a new token in every mood board) instead of the control size; unde
 size, so the finger rule holds. `Button` takes `pressed` to be a toggle (drawn with the accent, `aria-pressed`). A
 `Dropdown` choice takes `hint` (quiet text at the row's end), `group` (a heading before it) and `rule` (a separator).
 
+### An update asks nothing the project has already answered
+
+`adopt` on a project that has the stance no longer stops on every file the project changed. A file only the project changed
+is kept; a file only the stance changed is updated; a file both changed is merged three ways, over the copy the record
+holds, and only a real conflict stops the update, with nothing written, naming the files. `--own <paths>` records files or
+folders the project owns on purpose (its desktop shell under its own name, the mood board it chose) in `stance-ui.json`
+under `owned`: updates leave them alone and never ask about them, `status` does not report them, `--disown` takes them back.
+`--force` still overwrites. The pin in the project's `naima.json` moves only once the copy has succeeded.
+
 ### One filter in the list, spans of days, chapters, compact rows and a second line
 
 `List` filters by three kinds of thing, all in its one `view`: the values of a facet, the spans of days of a `Range`
