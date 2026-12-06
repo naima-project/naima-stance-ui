@@ -71,7 +71,12 @@ interface Record {
    * with --only, the commit it came from (the others came from `stance.commit`). */
   files: { [path: string]: { from: string; sha256: string; commit?: string } };
   check: unknown;
+  /** Whatever else the project or a plugin of the stance keeps in the record (the design record's folder, the tab's descriptions): an update leaves it as it was. */
+  [other: string]: unknown;
 }
+
+/** The keys of the record that adoption writes itself. */
+const MANAGED = ["stance", "mood", "to", "platforms", "parts", "owned", "files", "check"];
 
 const sha = async (bytes: Uint8Array<ArrayBuffer>) =>
   encodeHex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)));
@@ -564,6 +569,7 @@ export async function adopt(
           : [{ name: "app", path: "dist/index.html", build: ["deno", "task", "build"] }],
         ...(platforms.mcp ? { transitions } : {}),
       },
+    ...Object.fromEntries(Object.entries(before ?? {}).filter(([k]) => !MANAGED.includes(k))),
   };
   await Deno.writeTextFile(`${project}/${RECORD}`, json(out));
   lines.push(

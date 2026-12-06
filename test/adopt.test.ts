@@ -278,3 +278,23 @@ Deno.test("a file the project changed and the stance did not is kept by an updat
     await Deno.remove(project, { recursive: true });
   }
 });
+
+Deno.test("an update keeps what else the record holds: the project's design folder and a tab's descriptions", async () => {
+  const project = await Deno.makeTempDir();
+  try {
+    await adopt(project, {});
+    const path = `${project}/stance-ui.json`;
+    const record = JSON.parse(await Deno.readTextFile(path));
+    await Deno.writeTextFile(
+      path,
+      JSON.stringify({ ...record, design: { folder: "../design/ui" }, tab: { app: { name: "App" } } }, null, 2) + "\n",
+    );
+    await adopt(project, {});
+    const after = JSON.parse(await Deno.readTextFile(path));
+    assertEquals(after.design, { folder: "../design/ui" });
+    assertEquals(after.tab, { app: { name: "App" } });
+    assertEquals(after.mood, "white");
+  } finally {
+    await Deno.remove(project, { recursive: true });
+  }
+});
