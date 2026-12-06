@@ -22,7 +22,7 @@ pub fn run() {
         .map(|s| s.trim().trim_end_matches(';').to_string())
         .filter(|s| !s.is_empty());
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![bridge::describe, e2e_report])
+        .invoke_handler(tauri::generate_handler![bridge::bridge, e2e_report])
         .on_page_load(move |webview, payload| {
             if let (Some(script), PageLoadEvent::Finished) = (&e2e, payload.event()) {
                 println!("e2e: page loaded, running the script");

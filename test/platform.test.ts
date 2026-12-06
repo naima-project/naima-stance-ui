@@ -261,3 +261,26 @@ Deno.test("a platform the machine cannot reach is skipped with the reason, never
     await Deno.remove(out, { recursive: true });
   }
 });
+
+Deno.test("the Tauri bridge invokes the one shell command `bridge`, and every shell registers and answers it", async () => {
+  const calls: unknown[] = [];
+  const internals = {
+    invoke: (command: string, args: unknown) => (calls.push([command, args]), Promise.resolve({ platform: "x" })),
+    transformCallback: () => 0,
+  };
+  Object.assign(globalThis, { __TAURI_INTERNALS__: internals, window: globalThis });
+  try {
+    await tauriBridge().call("describe");
+    assertEquals(calls, [["bridge", { command: "describe", args: {} }]]);
+  } finally {
+    delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__;
+    delete (globalThis as Record<string, unknown>).window;
+  }
+  for (const dir of [`${root}/platform/tauri`, `${root}/examples/calculator/src-tauri`]) {
+    const lib = await Deno.readTextFile(`${dir}/src/lib.rs`);
+    const rust = await Deno.readTextFile(`${dir}/src/bridge.rs`);
+    assert(/generate_handler!\[[^\]]*\bbridge::bridge\b/.test(lib), `${dir}: lib.rs registers bridge::bridge`);
+    assert(/#\[tauri::command\]\s*pub fn bridge\(command: String, args: Value\)/.test(rust), `${dir}: bridge.rs`);
+    assert(rust.includes('"describe" =>'), `${dir}: the shell answers describe`);
+  }
+});
