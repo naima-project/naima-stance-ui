@@ -58,6 +58,8 @@
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-regular);
     cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
     transition:
       background-color var(--motion-duration-fast) var(--motion-easing-standard),
       color var(--motion-duration-fast) var(--motion-easing-standard);
