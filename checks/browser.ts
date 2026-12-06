@@ -12,6 +12,8 @@
 //   column          in a 1920 CSS px window the page's main landmark holds its content in a column of a readable width,
 //                   at most 1400 CSS px, centred in the window (or in the space right of a [data-slot=panel]): the
 //                   layout is progressive, never the window's full width.
+//   context-menu    a contextmenu event on every kind of element is prevented: the web view's own menu never opens.
+//   selection       interface text (labels, buttons, headings, rows) is not selectable outside the places people copy.
 //   reflow, fluid, type-scale, input-modes, viewport, nav, media, budget, preferences
 //                   the responsive checks (rules 17 to 24): see responsive.ts. Every check takes its windows, pointers,
 //                   themes and text sizes from the testing matrix (matrix.ts).
@@ -39,6 +41,7 @@ import {
 } from "./matrix.ts";
 import {
   budgetProblems,
+  contextMenuProblems,
   cssProblems,
   cutOff,
   dumpCss,
@@ -52,6 +55,7 @@ import {
   NAME_SOURCE,
   navProblems,
   overlaps,
+  selectableChrome,
   sideways,
   targetsBelow,
 } from "./responsive.ts";
@@ -70,6 +74,8 @@ export const BROWSER_CHECKS = [
   "media",
   "budget",
   "preferences",
+  "context-menu",
+  "selection",
 ] as const;
 export type BrowserCheck = typeof BROWSER_CHECKS[number];
 
@@ -434,6 +440,8 @@ export async function browserChecks(
               (["fluid", "type-scale", "input-modes", "viewport", "preferences"] as const).some(on),
             type: on("type-scale") && plain && light && phone,
             keyboard: on("viewport") && plain && light && phone,
+            menus: on("context-menu") && plain && light && cell.size.width === 1280 && cell.pointer === "mouse",
+            selection: on("selection") && plain && light && cell.size.width === 1280 && cell.pointer === "mouse",
             column: on("column") && plain && light && cell.size.width === 1920 && cell.pointer === "mouse",
           };
           if (!Object.values(work).some(Boolean)) continue;
@@ -497,6 +505,16 @@ export async function browserChecks(
             }
           }
           if (work.keyboard) add("viewport", await keyboardCovers(page), cell.name);
+          if (work.menus) {
+            for (const m of await contextMenuProblems(page)) {
+              found.add("context-menu", p.path, `${where}: ${m}`, cell.name);
+            }
+          }
+          if (work.selection) {
+            for (const m of (await selectableChrome(page)).slice(0, 15)) {
+              found.add("selection", p.path, `${where}: ${m}`, cell.name);
+            }
+          }
           if (work.column) {
             for (const m of await columnProblems(page, MAX_COLUMN)) {
               found.add("column", p.path, `${where}: ${m}`, "wide");

@@ -6,6 +6,7 @@
 // the check can take its screenshot with the result on screen, and then ends it. Without the variable
 // nothing of this runs.
 mod bridge;
+mod menu;
 
 use tauri::webview::PageLoadEvent;
 
@@ -22,6 +23,7 @@ pub fn run() {
         .map(|s| s.trim().trim_end_matches(';').to_string())
         .filter(|s| !s.is_empty());
     tauri::Builder::default()
+        .menu(|app| menu::build(app))
         .invoke_handler(tauri::generate_handler![bridge::bridge, e2e_report])
         .on_page_load(move |webview, payload| {
             if let (Some(script), PageLoadEvent::Finished) = (&e2e, payload.event()) {

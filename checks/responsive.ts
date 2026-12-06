@@ -878,3 +878,76 @@ export function budgetProblems(p: Profile, budget: Budget = BUDGET): { check: "m
   }
   return out;
 }
+
+// --- context menu and selection -----------------------------------------------------------------------------------
+
+/** What a right click or a long press opens where the app did not prevent it: the web view's own context menu. */
+export function contextMenuProblems(page: Page): Promise<string[]> {
+  return page.evaluate((nameSource) => {
+    const name = new Function(`return ${nameSource}`)() as (el: Element) => string;
+    const sel = "main, [role=main], button, a[href], input:not([type=hidden]), textarea, h1, h2, nav, p, li, label";
+    const seen = new Set<string>();
+    const targets: Element[] = [document.body];
+    for (const el of document.querySelectorAll(sel)) {
+      if (!el.checkVisibility() || el.closest("[inert]")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const key = el.tagName + (el.getAttribute("role") ?? "");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      targets.push(el);
+    }
+    const out: string[] = [];
+    for (const el of targets) {
+      const r = el.getBoundingClientRect();
+      const event = new MouseEvent("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+        clientX: Math.max(0, r.left + r.width / 2),
+        clientY: Math.max(0, r.top + Math.min(r.height / 2, innerHeight / 2)),
+        button: 2,
+      });
+      if (el.dispatchEvent(event)) {
+        out.push(
+          `${
+            el === document.body ? "the page" : name(el)
+          } opens the web view's own context menu: prevent the default app-wide and open only the app's own designed menu`,
+        );
+      }
+    }
+    return out;
+  }, NAME_SOURCE);
+}
+
+/** Interface text that can be selected: a label, button, heading, tab or menu row outside the places people copy from. */
+export function selectableChrome(page: Page): Promise<string[]> {
+  return page.evaluate((nameSource) => {
+    const name = new Function(`return ${nameSource}`)() as (el: Element) => string;
+    const sel = [
+      "button",
+      "label",
+      "summary",
+      "h1, h2, h3, h4, h5, h6",
+      "th",
+      "[role=button], [role=tab], [role=menuitem], [role=switch], [role=option]",
+      "nav a, nav li, [role=menu] li, [role=tablist] *",
+    ].join(", ");
+    const out: string[] = [];
+    for (const el of document.querySelectorAll(sel)) {
+      if (!el.checkVisibility() || el.closest("[inert], [aria-hidden=true]")) continue;
+      // Where people copy: fields, content marked selectable, documents and messages.
+      if (el.closest("input, textarea, [contenteditable], [data-selectable], article, blockquote, pre, code")) continue;
+      if (!(el.textContent ?? "").trim()) continue;
+      const cs = getComputedStyle(el);
+      const us = cs.userSelect || (cs as unknown as { webkitUserSelect: string }).webkitUserSelect;
+      if (us !== "none") {
+        out.push(
+          `${
+            name(el)
+          } can be selected: set user-select: none on interface text, and allow it only where people copy (data-selectable)`,
+        );
+      }
+    }
+    return [...new Set(out)];
+  }, NAME_SOURCE);
+}

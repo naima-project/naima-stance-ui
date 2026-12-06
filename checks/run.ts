@@ -13,6 +13,7 @@ import { checkLiterals, declaredProperties } from "./literals.ts";
 import { AUTH_COMPONENT, checkPrimitives, DRAG_PRIMITIVES } from "./primitives.ts";
 import { readThemes } from "../scripts/tokens.ts";
 import { BROWSER_CHECKS, type BrowserCheck, browserChecks } from "./browser.ts";
+import { NATIVE_CHECKS, type NativeCheck, nativeFindings } from "./native.ts";
 import { checkContrast, readPairs } from "./contrast.ts";
 import { compareMoods, cssName, readNamedFiles, type Token, validate } from "./tokens.ts";
 
@@ -30,6 +31,7 @@ export const CHECKS = [
   "affordances",
   LAYOUT_CHECK,
   ...BROWSER_CHECKS,
+  ...NATIVE_CHECKS,
 ] as const;
 export type CheckName = typeof CHECKS[number];
 
@@ -293,6 +295,13 @@ export async function runChecks(
   if (only.includes("svelte-check") && cfg.tsconfig) findings.push(...await svelteCheck(root, cfg.tsconfig));
   const browser = only.filter((c): c is BrowserCheck => (BROWSER_CHECKS as readonly string[]).includes(c));
   findings.push(...await browserChecks(root, cfg.pages, browser, cfg.budget, progress));
+  findings.push(
+    ...await nativeFindings(
+      root,
+      cfg,
+      only.filter((c): c is NativeCheck => (NATIVE_CHECKS as readonly string[]).includes(c)),
+    ),
+  );
   progress(`done: ${findings.filter((f) => f.level === "problem").length} problem(s)`);
   return findings;
 }

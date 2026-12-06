@@ -1,0 +1,13 @@
+{
+  "check": {
+    "tokens": "tokens",
+    "widgets": [],
+    "components": [],
+    "store": [],
+    "tsconfig": null,
+    "pages": [
+      { "name": "own chrome", "path": "pages/good.html" },
+      { "name": "web view chrome", "path": "pages/bad.html" }
+    ]
+  }
+}

@@ -14,3 +14,15 @@
     outline-offset: calc(-1 * var(--border-width-thin));
   }
 }
+
+/* Interface text is not selected by a click or a drag: labels, buttons, headings, tabs and menu rows. Where people copy
+   (fields, documents, messages) a place marks itself data-selectable, or is an input, article, pre or code. */
+:where(button, label, summary, h1, h2, h3, h4, h5, h6, th, [role="button"], [role="tab"], [role="menuitem"], [role="switch"], [role="option"], nav a, nav li) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where(input, textarea, [contenteditable], [data-selectable], article, blockquote, pre, code),
+:where([data-selectable], article, blockquote, pre, code) * {
+  -webkit-user-select: text;
+  user-select: text;
+}

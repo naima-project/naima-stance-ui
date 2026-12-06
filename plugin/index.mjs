@@ -182,6 +182,26 @@ const CHECKS = [
       "on a mid-range phone's profile each screen paints within 2.5 s, blocks under 300 ms and stays within its bytes",
   },
   {
+    name: "ui-context-menu",
+    runs: "context-menu",
+    says: "a contextmenu event on every kind of element is prevented: the web view's own menu never opens",
+  },
+  {
+    name: "ui-selection",
+    runs: "selection",
+    says: "interface text (labels, buttons, headings, rows) is not selectable outside the places people copy",
+  },
+  {
+    name: "ui-native-menu",
+    runs: "native-menu",
+    says: "the desktop shell sets a designed menu bar of its own, never the framework's default",
+  },
+  {
+    name: "ui-app-icon",
+    runs: "app-icon",
+    says: "one designed icon source, every platform's icon present and made from it, none the placeholder's",
+  },
+  {
     name: "ui-preferences",
     runs: "preferences",
     says:

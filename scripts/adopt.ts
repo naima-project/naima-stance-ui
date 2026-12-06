@@ -148,6 +148,7 @@ async function plan(
       if (e.isFile) files.set(`src/lib/${dir}/${e.name}`, `${to}/${dir}/${e.name}`);
     }
   }
+  files.set("src/lib/chrome.ts", `${to}/chrome.ts`);
   files.set("src/lib/platform/bridge.ts", `${to}/platform/bridge.ts`);
   // The bridge's old name, deprecated: it re-exports bridge.ts, for one more release.
   files.set("src/lib/platform/port.ts", `${to}/platform/port.ts`);

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Own chrome</title>
+    <style>
+    h1,
+    h2,
+    button {
+      user-select: none;
+    }
+    article h2 {
+      user-select: text;
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Title</h1>
+      <button type="button">Save</button>
+      <p>A paragraph of content.</p>
+      <article>
+        <h2 id="doc">A document</h2>
+        <p>Copied from.</p>
+      </article>
+    </main>
+    <script>
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+    </script>
+  </body>
+</html>
