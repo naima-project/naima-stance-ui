@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scrollbars, good</title>
+    <style>:root { --color-border-strong: #555; --space-sm: 8px; --radius-full: 999px; } :where(*) { --scrollbar-thumb: transparent; } :where([data-scrolling]) { --scrollbar-thumb: var(--color-border-strong); } :where(*) { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; } .box { block-size: 6rem; overflow: auto; } .box div { block-size: 30rem; }</style>
+  </head>
+  <body>
+    <main>
+      <h1>Scrollbars</h1>
+      <section class="box" id="list" aria-label="A list"><div></div></section>
+      <iframe title="A view" srcdoc="<style>:root { --color-border-strong: #555; --space-sm: 8px; --radius-full: 999px; } :where(*) { --scrollbar-thumb: transparent; } :where([data-scrolling]) { --scrollbar-thumb: var(--color-border-strong); } :where(*) { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; } .box { block-size: 6rem; overflow: auto; } .box div { block-size: 30rem; }</style><div class=&quot;box&quot;><div></div></div><script>const t = new Map(); document.addEventListener(&quot;scroll&quot;, (e) => { const b = e.target.nodeType === 1 ? e.target : document.documentElement; b.setAttribute(&quot;data-scrolling&quot;, &quot;&quot;); clearTimeout(t.get(b)); t.set(b, setTimeout(() => b.removeAttribute(&quot;data-scrolling&quot;), 900)); }, { capture: true, passive: true });</script>" width="300" height="150"></iframe>
+    </main>
+    <script>document.addEventListener("contextmenu", (e) => e.preventDefault());</script>
+    <script>const t = new Map(); document.addEventListener("scroll", (e) => { const b = e.target.nodeType === 1 ? e.target : document.documentElement; b.setAttribute("data-scrolling", ""); clearTimeout(t.get(b)); t.set(b, setTimeout(() => b.removeAttribute("data-scrolling"), 900)); }, { capture: true, passive: true });</script>
+  </body>
+</html>

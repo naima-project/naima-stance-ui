@@ -13,6 +13,8 @@
 //                   at most 1400 CSS px, centred in the window (or in the space right of a [data-slot=panel]): the
 //                   layout is progressive, never the window's full width.
 //   context-menu    a contextmenu event on every kind of element is prevented: the web view's own menu never opens.
+//   scrollbars      in the page and in each frame it holds, every scrolling box draws a thin scrollbar that is
+//                   transparent at rest and shows while the box scrolls: overlay scrollbars, set once per document.
 //   selection       interface text (labels, buttons, headings, rows) is not selectable outside the places people copy.
 //   reflow, fluid, type-scale, input-modes, viewport, nav, media, budget, preferences
 //                   the responsive checks (rules 17 to 24): see responsive.ts. Every check takes its windows, pointers,
@@ -55,6 +57,7 @@ import {
   NAME_SOURCE,
   navProblems,
   overlaps,
+  scrollbarProblems,
   selectableChrome,
   sideways,
   targetsBelow,
@@ -76,6 +79,7 @@ export const BROWSER_CHECKS = [
   "preferences",
   "context-menu",
   "selection",
+  "scrollbars",
 ] as const;
 export type BrowserCheck = typeof BROWSER_CHECKS[number];
 
@@ -442,6 +446,7 @@ export async function browserChecks(
             keyboard: on("viewport") && plain && light && phone,
             menus: on("context-menu") && plain && light && cell.size.width === 1280 && cell.pointer === "mouse",
             selection: on("selection") && plain && light && cell.size.width === 1280 && cell.pointer === "mouse",
+            scrollbars: on("scrollbars") && plain && light && cell.size.width === 1280 && cell.pointer === "mouse",
             column: on("column") && plain && light && cell.size.width === 1920 && cell.pointer === "mouse",
           };
           if (!Object.values(work).some(Boolean)) continue;
@@ -509,6 +514,9 @@ export async function browserChecks(
             for (const m of await contextMenuProblems(page)) {
               found.add("context-menu", p.path, `${where}: ${m}`, cell.name);
             }
+          }
+          if (work.scrollbars) {
+            for (const m of await scrollbarProblems(page)) found.add("scrollbars", p.path, `${where}: ${m}`, cell.name);
           }
           if (work.selection) {
             for (const m of (await selectableChrome(page)).slice(0, 15)) {

@@ -98,3 +98,10 @@ Deno.test("the app-icon check wants one designed source and platform icons made 
   const nosource = await shell(async (d) => await Deno.remove(join(d, "src-tauri/icons-source.svg")));
   assert(nosource.some((m) => m.includes("no icon source")), JSON.stringify(nosource));
 });
+
+Deno.test("the scrollbars check refuses a box and a frame with the engine's scrollbar, and passes overlay ones in both", async () => {
+  assertEquals(await messages(["scrollbars"], "overlay-scrollbars.html"), []);
+  const bad = await messages(["scrollbars"], "classic-scrollbars.html");
+  assert(bad.some((m) => /^(?!.*in the frame).*"A list".*engine's own scrollbar/.test(m)), JSON.stringify(bad));
+  assert(bad.some((m) => /in the frame .*engine's own scrollbar/.test(m)), JSON.stringify(bad));
+});

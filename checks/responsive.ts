@@ -951,3 +951,62 @@ export function selectableChrome(page: Page): Promise<string[]> {
     return [...new Set(out)];
   }, NAME_SOURCE);
 }
+
+// --- overlay scrollbars --------------------------------------------------------------------------------------------
+
+/**
+ * Scrollbars that show at rest, or never: in the page and in every frame it holds (a frame is a document of its own,
+ * which the page's styles do not reach), each scrolling box must draw a thin scrollbar whose thumb is transparent at
+ * rest and visible once the box scrolls (rule ui-overlay-scrollbars, `overlayScrollbars` of the widget set). A box that
+ * hides its scrollbar (`scrollbar-width: none`, a tab strip) is left alone. Read in Chromium, from the computed style.
+ */
+export async function scrollbarProblems(page: Page): Promise<string[]> {
+  const out: string[] = [];
+  for (const frame of page.frames()) {
+    const where = frame === page.mainFrame()
+      ? ""
+      : `in the frame ${new URL(frame.url()).pathname.split("/").pop() || frame.url()}, `;
+    const found = await frame.evaluate(async (nameSource) => {
+      const name = new Function(`return ${nameSource}`)() as (el: Element) => string;
+      // At rest: the checks before this one may have scrolled (a Tab walk brings each control into view), and a box
+      // keeps its scrollbar a moment after; wait until none is marked as scrolling, at most a few seconds.
+      for (let i = 0; i < 40 && document.querySelector("[data-scrolling]"); i++) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      const root = document.scrollingElement ?? document.documentElement;
+      const boxes: Element[] = [];
+      if (root.scrollHeight > root.clientHeight + 1 || root.scrollWidth > root.clientWidth + 1) boxes.push(root);
+      for (const el of document.body?.querySelectorAll("*") ?? []) {
+        if (boxes.length >= 12) break;
+        const s = getComputedStyle(el);
+        const scrolls = (/auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) ||
+          (/auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1);
+        if (scrolls && el !== root && el.checkVisibility()) boxes.push(el);
+      }
+      const clear = (color: string) => /^(transparent|rgba\([^)]*,\s*0\))/.test(color.trim());
+      const label = (el: Element) => el === root ? "the page" : name(el);
+      const out: string[] = [];
+      for (const el of boxes) {
+        const s = getComputedStyle(el);
+        if (s.scrollbarWidth === "none") continue;
+        if (s.scrollbarWidth === "auto" || s.scrollbarColor === "auto") {
+          out.push(`${label(el)} draws the engine's own scrollbar, there at all times when the system shows them`);
+          continue;
+        }
+        if (!clear(s.scrollbarColor)) {
+          out.push(`${label(el)} shows its scrollbar at rest (${s.scrollbarColor})`);
+          continue;
+        }
+        // The page's own scrolling is the document's event; a box's is its own, which a capturing listener sees.
+        (el === root ? document : el).dispatchEvent(new Event("scroll"));
+        await new Promise((r) => setTimeout(r, 50));
+        if (clear(getComputedStyle(el).scrollbarColor)) {
+          out.push(`${label(el)} shows no scrollbar while it scrolls`);
+        }
+      }
+      return out;
+    }, NAME_SOURCE).catch(() => [] as string[]);
+    out.push(...found.map((m) => `${where}${m}: set overlay scrollbars once per document (overlayScrollbars)`));
+  }
+  return out;
+}

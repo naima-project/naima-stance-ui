@@ -7,7 +7,9 @@
     "tsconfig": null,
     "pages": [
       { "name": "own chrome", "path": "pages/good.html" },
-      { "name": "web view chrome", "path": "pages/bad.html" }
+      { "name": "web view chrome", "path": "pages/bad.html" },
+      { "name": "overlay scrollbars", "path": "pages/overlay-scrollbars.html" },
+      { "name": "classic scrollbars", "path": "pages/classic-scrollbars.html" }
     ]
   }
 }

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Overlay scrollbars in every document, WebKit included
+
+`overlayScrollbars` (`src/lib/scrollbars.ts`, copied to `<to>/scrollbars.ts`) sets the overlay scrollbars of rule 29 in
+one document: their styles, and the mark on a box while it scrolls. The scaffold, the gallery and the demo call it for the
+page; a frame the app serves calls it for its own document. In WebKit, which has no `scrollbar-color`, the system's own overlay
+scrollbars are kept; where the system draws classic ones, there at all times, the scrollbar pseudo-elements draw them
+instead, hidden at rest, so the desktop app's web view no longer shows a permanent scrollbar. The new check `scrollbars` refuses, in the page and in each of its frames, a box that
+draws the engine's scrollbar, shows it at rest, or shows none while it scrolls; the rule is enforced by it.
+
 ### The usage of `naima stance-ui adopt` and its documented options agree
 
 The usage line now names `--scaffold` (with `--no-scaffold`), which was documented and not in it, and the options `--own` and `--disown`, which were in the usage and not documented, are documented.

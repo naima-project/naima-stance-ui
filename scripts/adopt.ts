@@ -163,6 +163,7 @@ async function plan(
   // The plain modules the widgets import from beside their folder (the popup's placement and dismissal).
   for (const f of ["popover.ts", "anchor.ts", "anchor.css"]) files.set(`src/lib/${f}`, `${to}/${f}`);
   files.set("src/lib/chrome.ts", `${to}/chrome.ts`);
+  files.set("src/lib/scrollbars.ts", `${to}/scrollbars.ts`);
   files.set("src/lib/platform/bridge.ts", `${to}/platform/bridge.ts`);
   // The bridge's old name, deprecated: it re-exports bridge.ts, for one more release.
   files.set("src/lib/platform/port.ts", `${to}/platform/port.ts`);

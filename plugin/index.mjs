@@ -187,6 +187,12 @@ const CHECKS = [
     says: "a contextmenu event on every kind of element is prevented: the web view's own menu never opens",
   },
   {
+    name: "ui-scrollbars",
+    runs: "scrollbars",
+    says:
+      "in the page and in every frame it holds, each scrolling box's scrollbar is thin, hidden at rest and shown while it scrolls",
+  },
+  {
     name: "ui-selection",
     runs: "selection",
     says: "interface text (labels, buttons, headings, rows) is not selectable outside the places people copy",
@@ -394,9 +400,13 @@ export default function stanceUi(options = {}, api = {}) {
         { name: "--no-mcp", says: "record the answer no to that question: none of it is set up" },
         {
           name: "--own",
-          says: "paths (comma-separated) the project owns on purpose, its desktop shell under its own name, the mood board it chose: updates leave them alone",
+          says:
+            "paths (comma-separated) the project owns on purpose, its desktop shell under its own name, the mood board it chose: updates leave them alone",
         },
-        { name: "--disown", says: "paths (comma-separated) the project takes back from its own: updates copy them again" },
+        {
+          name: "--disown",
+          says: "paths (comma-separated) the project takes back from its own: updates copy them again",
+        },
         { name: "--force", says: "overwrite files the project changed since they were copied" },
         {
           name: "--scaffold",
