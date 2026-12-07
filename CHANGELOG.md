@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### The usage of `naima stance-ui adopt` and its documented options agree
+
+The usage line now names `--scaffold` (with `--no-scaffold`), which was documented and not in it, and the options `--own` and `--disown`, which were in the usage and not documented, are documented.
+
 ### Adoption fixes
 
 An update of a project that has adopted the stance never writes the scaffold's demo files (the counter machine and its test)

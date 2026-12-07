@@ -380,7 +380,7 @@ export default function stanceUi(options = {}, api = {}) {
       says:
         "copies the UI stance into the project, says what the project customized and whether the checks passed since, runs its checks, reruns the fast ones after an agent's edit, builds and drives the app on every platform the machine reaches, or installs the project's pinned Rust into the project",
       usage:
-        "naima stance-ui adopt [--mood <name>] [--to <dir>] [--tauri] [--server] [--mcp | --no-mcp] [--own <paths>] [--disown <paths>] [--force] [--no-scaffold] [--no-install] | status | check | hook | platforms [--platforms <list>] | toolchain [--check]",
+        "naima stance-ui adopt [--mood <name>] [--to <dir>] [--tauri] [--server] [--mcp | --no-mcp] [--own <paths>] [--disown <paths>] [--force] [--scaffold | --no-scaffold] [--no-install] | status | check | hook | platforms [--platforms <list>] | toolchain [--check]",
       options: [
         { name: "--mood", says: "the mood board to copy", default: "white, or the one recorded" },
         { name: "--to", says: "where the widget set and the store go, from the app's folder", default: "src/lib/ui" },
@@ -392,6 +392,11 @@ export default function stanceUi(options = {}, api = {}) {
             "the project's answer to the design-time question whether agents read and act on the app as an MCP server (agent parity): copy the MCP server, the agent endpoint and the generator of the registry of transitions, scaffold the three tools store, transitions and transition, and record the answer",
         },
         { name: "--no-mcp", says: "record the answer no to that question: none of it is set up" },
+        {
+          name: "--own",
+          says: "paths (comma-separated) the project owns on purpose, its desktop shell under its own name, the mood board it chose: updates leave them alone",
+        },
+        { name: "--disown", says: "paths (comma-separated) the project takes back from its own: updates copy them again" },
         { name: "--force", says: "overwrite files the project changed since they were copied" },
         {
           name: "--scaffold",
@@ -454,7 +459,7 @@ export default function stanceUi(options = {}, api = {}) {
           return runScript(deno, "hook.ts", [...project, "--root", ctx.root, ...rest], out, err, "inherit");
         }
         err(
-          "usage: naima stance-ui adopt [--mood <name>] [--to <dir>] [--tauri] [--server] [--mcp | --no-mcp] [--own <paths>] [--disown <paths>] [--force] [--no-scaffold] [--no-install] | status | check | hook | platforms | toolchain",
+          "usage: naima stance-ui adopt [--mood <name>] [--to <dir>] [--tauri] [--server] [--mcp | --no-mcp] [--own <paths>] [--disown <paths>] [--force] [--scaffold | --no-scaffold] [--no-install] | status | check | hook | platforms | toolchain",
         );
         return 2;
       },
