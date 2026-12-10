@@ -58,6 +58,7 @@ import {
   navProblems,
   overlaps,
   sampledProfile,
+  sampledProfile,
   scrollbarProblems,
   selectableChrome,
   sideways,

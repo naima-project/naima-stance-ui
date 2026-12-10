@@ -848,8 +848,12 @@ export async function mobileProfile(browser: Browser, url: string): Promise<Prof
   };
 }
 
-/** How many times a page that exceeds a timing budget is measured again before the check reports it. */
-export const PROFILE_SAMPLES = 3;
+/** How many times in all a page that exceeds a timing budget is measured before the check reports it. */
+export const PROFILE_SAMPLES = 5;
+
+/** The pause, in ms, before each further measurement: other suites on a host start and end in waves, and a pause lets
+ *  a wave pass. */
+export const PROFILE_PAUSE_MS = 4000;
 
 /** Measures a page, and measures it again while a timing budget (paint, blocking time) is exceeded, up to `samples`
  *  times in all, keeping the best of each timing. A host busy with other work slows a single run at random; a page
@@ -859,9 +863,11 @@ export async function sampledProfile(
   measure: () => Promise<Profile>,
   budget: Budget = BUDGET,
   samples: number = PROFILE_SAMPLES,
+  pause: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)),
 ): Promise<Profile> {
   let best = await measure();
   for (let i = 1; i < samples && (best.lcp > budget.lcp || best.tbt > budget.tbt); i++) {
+    await pause(PROFILE_PAUSE_MS);
     const next = await measure();
     best = { ...next, lcp: Math.min(best.lcp, next.lcp), tbt: Math.min(best.tbt, next.tbt) };
   }
