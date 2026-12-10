@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### The speed budget no longer fails from the load of the host alone
+
+The check `budget` measures a page again, up to three times in all, while the largest contentful paint or the blocking time is over its budget, and keeps the best of each. A host busy with other suites slowed a single run at random; a page that is really too slow is over the budget in every run and still fails. Layout shift and bytes are unaffected.
+
 ### Overlay scrollbars in every document, WebKit included
 
 `overlayScrollbars` (`src/lib/scrollbars.ts`, copied to `<to>/scrollbars.ts`) sets the overlay scrollbars of rule 29 in

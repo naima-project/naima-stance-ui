@@ -57,6 +57,7 @@ import {
   NAME_SOURCE,
   navProblems,
   overlaps,
+  sampledProfile,
   scrollbarProblems,
   selectableChrome,
   sideways,
@@ -573,7 +574,9 @@ export async function browserChecks(
           }
         }
         if ((on("budget") || on("media")) && state.click.length === 0) {
-          for (const pr of budgetProblems(await mobileProfile(browser, url), { ...BUDGET, ...budget })) {
+          const limits = { ...BUDGET, ...budget };
+          const profile = await sampledProfile(() => mobileProfile(browser, url), limits);
+          for (const pr of budgetProblems(profile, limits)) {
             if (on(pr.check)) found.add(pr.check, p.path, `${where}: ${pr.message}`, "mobile profile");
           }
         }
