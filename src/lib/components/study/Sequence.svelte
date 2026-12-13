@@ -52,7 +52,9 @@
 
 <div class="sequence" bind:clientWidth={room} bind:this={root}>
   <!-- The heads stay in view; the messages scroll under them. -->
-  <div class="across">
+  <!-- Scrolled across in a card too narrow for the lifelines, so the keyboard reaches it. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <div class="across" role="region" tabindex="0" aria-label="{label}: drawing">
     <svg class="heads" style:inline-size="calc({W}px * var(--text-scale, 1))" viewBox="0 0 {W} 40" aria-hidden="true">
       {#each lifelines as l (l)}
         <rect class="headbox" x={lx(l) - headW / 2} y="4" width={headW} height="30" rx="4" />
@@ -97,6 +99,9 @@
     flex-direction: column;
     overflow-x: auto;
     overflow-y: hidden;
+  }
+  .across:focus-visible {
+    outline: var(--border-width-focus) solid var(--color-focus);
   }
   .heads {
     flex: none;
