@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Every view states the questions it answers
+
+A new rule, `ui-views-state-their-questions`, asks every view (a screen, a tab, a card, a panel) to say at its top, and
+each of its parts at its own top, the question or questions it answers, marked `data-questions`, and to show what answers
+them: numbers that add up, nothing without a stated purpose. It is a convention agents verify by review and record with
+`naima reviewed`; no check holds it, since whether what is shown answers what is asked is a judgment about meaning, and a
+check for the attribute alone would pass any text put there.
+
 ### Overlay scrollbars in every document, WebKit included
 
 `overlayScrollbars` (`src/lib/scrollbars.ts`, copied to `<to>/scrollbars.ts`) sets the overlay scrollbars of rule 29 in
