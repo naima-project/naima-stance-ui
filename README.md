@@ -137,10 +137,10 @@ can be loaded into Naima as a plugin.
     page's styles do not reach into a frame. In WebKit (Safari, the desktop app's web view) it takes the scrollbar
     pseudo-elements, which WebKit styles only when it makes a scrollbar. No screen styles its own scrollbars.
 
-30. **Every view states the question or questions it answers, and shows what answers them.** A view (a screen, a tab, a card, a panel) says in a line at its top
-    what it answers, and each of its parts that a reader takes as a unit says so at its own top; what is shown answers those questions, its numbers add up and
-    nothing has no stated purpose. The line is marked `data-questions`. A convention agents verify: whether what is shown answers what is asked is a judgment
-    about meaning no check can make, and a check for the attribute alone would pass any text put there to satisfy it.
+30. **The interface speaks for itself with scarce, essential text.** No heading is a question, a heading is a short
+    noun of at most three words, no sentence explains a screen at rest (help a person truly needs sits behind an (i)),
+    labels are terse, and a screen at rest shows at most 25 words outside its data, which is marked `data-data`. A
+    convention agents verify, which a project holds with a browser test over every screen of a fixture project.
 
 Rules 1, 2, 4, 5, 6, 8, 9, 10, 11 and 16 to 29 are checked by machine (see [the checks](#the-checks)). Rules 3, 7, 12,
 13, 14, 15 and 30 are conventions that agents verify: no check can see them, so each rule says what the agent reviews and

@@ -2,13 +2,14 @@
 
 ## Unreleased
 
-### Every view states the questions it answers
+### The interface speaks for itself with scarce, essential text
 
-A new rule, `ui-views-state-their-questions`, asks every view (a screen, a tab, a card, a panel) to say at its top, and
-each of its parts at its own top, the question or questions it answers, marked `data-questions`, and to show what answers
-them: numbers that add up, nothing without a stated purpose. It is a convention agents verify by review and record with
-`naima reviewed`; no check holds it, since whether what is shown answers what is asked is a judgment about meaning, and a
-check for the attribute alone would pass any text put there.
+Rule 30 is now `ui-scarce-essential-text`: no heading is a question, a heading is a short noun of at most three words, no
+sentence explains a screen at rest (help a person truly needs sits behind an (i)), labels are terse, and a screen at rest
+shows at most 25 words outside its data, which the page marks with `data-data`. It replaces
+`ui-views-state-their-questions`, which asked every view to state its questions at its top; that rule is gone. It is a
+convention agents verify by review and record with `naima reviewed`, and a project holds it with a browser test of its
+own over every screen.
 
 ### Overlay scrollbars in every document, WebKit included
 
