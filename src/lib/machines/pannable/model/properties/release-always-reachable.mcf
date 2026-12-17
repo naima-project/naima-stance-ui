@@ -1,0 +1,2 @@
+% However the press went, it can end: from every state, a release is reachable.
+[true*]<(!c_release)*.c_release>true

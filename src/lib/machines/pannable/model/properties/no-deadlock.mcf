@@ -1,0 +1,2 @@
+% The pannable never gets stuck: every reachable state has a next step.
+[true*]<true>true

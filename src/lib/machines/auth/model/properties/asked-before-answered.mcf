@@ -1,0 +1,4 @@
+% The service is asked before it answers: no answer before a check was asked, and after an answer nothing more until
+% the next check.
+[(!(c_ask_password || c_ask_passkey || c_ask_code))*.(c_signed_in || c_need_code || c_unanswered || exists f: Field . c_refused(f))] false
+&& [true*.(c_signed_in || c_need_code || c_unanswered || exists f: Field . c_refused(f)).(!(c_ask_password || c_ask_passkey || c_ask_code))*.(c_signed_in || c_need_code || c_unanswered || exists f: Field . c_refused(f))] false

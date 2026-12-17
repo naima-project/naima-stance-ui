@@ -1,0 +1,139 @@
+{
+  "files": {
+    "model/core-probe.mcrl2": "73b5ac088d13df0e2f713a113349f35fb66a2c96341a9eba08ea47c0af2f71da",
+    "model/core-refined.mcrl2": "a737a384d98799c6cef5443fc201abd4ab333f8a3b3fb1da0c24861c312328d1",
+    "model/probe.mcf": "6fcb6cedb0a8b6c6115dc531079419e6af663a3e89ab92ef1794605bb09623d1",
+    "model/systems/small-model.mcrl2": "3906d10d2c9d37e3fd74d9a762039cbc2b91ac176f9eeefd82be11ba86bfc7d1",
+    "model/systems/small-probe.mcrl2": "033987f409a43ac011ae36a57fca9a7e0e3aa0e72d400d4b2bd35fda769abea5",
+    "model/systems/small-refined.mcrl2": "196f5ba73cc48d910a03eee113d84c0cc7d6ab1cc5e285a7bd436b02d81260fd",
+    "typescript/pannable/pannable.svelte.ts": "3a9df5ce52ddee74f10a6bccc5a1a23cde64341895abc1a90c8e50d0f368169e",
+    "typescript/pannable/pannable.ts": "c16f4d5b43e46783532694dcb83f59055f4c08cec914927eb9861d7610ec263a"
+  },
+  "generator": {
+    "naima-codegen": "f98de0e86254a8be9c135a41da453f6c724855eb4253e0ce982a76c2b45e1fe6",
+    "naima_codegen/__init__.py": "47f989f1fcdec27178005b515d46628a31d15cad8e4aac4dcecd1c5d13ad1723",
+    "naima_codegen/__main__.py": "91a1938b6924036e98a7032ef2188a78fb6467ab6df6876b40443836ea26099d",
+    "naima_codegen/aterm.py": "c412a1cdb5cf139db51e89bcea35f756ac2103b68b25c683254448b358d4018f",
+    "naima_codegen/checks.py": "ee8337c1b83646f4599737f15ee44fe5e1c4259078237e9cfaec47ca4e34a206",
+    "naima_codegen/cli.py": "9f27f695a7a44220308c1dad453eb059ee9e4028440c5d198c25c69ada3a405a",
+    "naima_codegen/config.py": "7d951f079d88582f57b49e67144b369280ad53919a606ba553300587c8e62e9b",
+    "naima_codegen/errors.py": "d567bb7bde05acb085aa0867ffbb56b7f2ccddc7aab2eb82357099724b9c4eca",
+    "naima_codegen/evaluate.py": "6bff0cf0c273062497f75bc78aea9ffe1abe0f84a3754549bb49b31e9446b0e0",
+    "naima_codegen/expr.py": "e36596d0f1551444b42b69ce051c748187c6cd5f5a13ca451ab3a8386a7a7294",
+    "naima_codegen/frontend.py": "d29d15e7acd70bb73c0bf3eb097fc250647503275d636463a1a8cd4214114e68",
+    "naima_codegen/functions.py": "8cf8fbb9aea0544aaf49724e465b354de90d6b3fda018a5dd8b912c849252c3d",
+    "naima_codegen/header.py": "c545202fc26a6a400591064480be77b3df5855ee88ab36b450bd9e053bfd4493",
+    "naima_codegen/layout.py": "0837de68267bc4585bb9aba1122b13160d6809531aa412e38861fb4157feebbd",
+    "naima_codegen/looprs.py": "1ad4717b890de19c88953d27f80c576e2b441315b013b76b331e6f51cae612cc",
+    "naima_codegen/lower.py": "8ccdfb9a5cb585640d7e382c4fae94266e92dab02a75d4480075b8978c8d25fe",
+    "naima_codegen/lps.py": "a3d47d2d68b4d8e04d2299981129ac240a8df4f852db731cebb571fb9e975497",
+    "naima_codegen/outputs.py": "32cd626f9430a585d04a15e994fab7443ef30d993dc0441a6f16081dacbe5b0e",
+    "naima_codegen/policy.py": "8e6e45f3f71af347d94acebfd0c6a621a231fb5f391df5bd2b6f6e86ffe9e82a",
+    "naima_codegen/project.py": "337a0f52400055c90b560625a603b0178604ef64749c6e288f2a0016372f0a40",
+    "naima_codegen/pyback.py": "6e6f581a015e8c77076eb0dcf91d1b5b2a9c62594954fd240f527a13dbfbbde4",
+    "naima_codegen/refine.py": "53ed4840a4d9f8b6de9757262cfb7102ec2abff542831c22c322d83d5a08b5f7",
+    "naima_codegen/render.py": "8a5f47bd336590430275ece48c3c09e3a5f79c88e4bac24d5ca44e910bf1efff",
+    "naima_codegen/rustback.py": "8dedb28d0d2900516d2a130322873311765d8e5f699590adf15485cb7194b354",
+    "naima_codegen/sortedlists.py": "ca78229145d99c4fac84bd5f64634ccc154ba1a1a1d1ac1270095474e8f9449c",
+    "naima_codegen/source.py": "df13d79547280ceda93475354652579263db29153abe01c54441b6bc4f8501d2",
+    "naima_codegen/stepper.py": "a8b27c95f39f47a89668962722c05654dff3047166456cc0ff5903f84e451d4e",
+    "naima_codegen/systems.py": "dd7e07147f4dfa3cec80ac68cd50e58ef1aa57939a0304c680ba873c4fe8be46",
+    "naima_codegen/toolchain.py": "72159544f0a1cefd2902add26e0ea30a1783ce49aabbfb6d991a418455c464fd",
+    "naima_codegen/tsback.py": "49c806557a6e48f0498addda6c05761d2e9c826cb65048cd89bd47622d35a98e"
+  },
+  "inputs": {
+    "codegen.toml": "025b7e818aa1aa30c628115cddd1ca58914bbda479cbd38f287397eb0ae39528",
+    "model/codegen-init.mcrl2": "93c4844916374c4d2a928e0ebeb673f517dfe2b96f8788b330adf37451ac4d0e",
+    "model/core.mcrl2": "7868b7628323eb5861edc1750ac3d4c30d4f67ae18aac74095aecdc5a93760a0",
+    "model/env.mcrl2": "78b7ec78fc38fab6b83f9f423f35fec51b9759a7251e7eb61493949ae37f7fd5",
+    "model/instances/one.mcrl2": "5a7c88b29c767dc470cf48b808f8531f5062d43eefde4b8c87ad891a54bcb944",
+    "model/observers.mcrl2": "a0a9fcca5e0f192c44d09b2147872587f8d26d30d80954b7fe72523ffd3ca788",
+    "model/policy.toml": "18e227233e105f26b65f9320e79a07c5249bedd34281089991791d66ee2dc212"
+  },
+  "layout": {
+    "python": {},
+    "rust": {}
+  },
+  "stepper": {
+    "deferred": [],
+    "indexes": []
+  },
+  "summands": [
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_press",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_press#2",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_move",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_move#2",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_move#3",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_release",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_click",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_click#2",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "output",
+      "name": "c_capture",
+      "policy": 0
+    },
+    {
+      "cost": [],
+      "kind": "output",
+      "name": "c_scroll",
+      "policy": 1
+    },
+    {
+      "cost": [],
+      "kind": "output",
+      "name": "c_swallow",
+      "policy": 2
+    }
+  ],
+  "systems": [
+    {
+      "group": "small",
+      "instances": [
+        "one"
+      ]
+    }
+  ],
+  "toolset": "202607.0",
+  "walks": []
+}

@@ -1,0 +1,2 @@
+% codegen-init.mcrl2 -- the draggable's initial state: not held, nothing to report.
+init Core(IDLE, NONE);

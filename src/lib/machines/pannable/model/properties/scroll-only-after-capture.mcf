@@ -1,0 +1,4 @@
+% The box scrolls only once the pointer is captured, which a pan does at its start: no scroll before the first
+% capture, nor after a release until the next capture.
+[(!c_capture)*.c_scroll] false
+&& [true*.c_release.(!c_capture)*.c_scroll] false

@@ -6,16 +6,32 @@ import { fromFileUrl, join, toFileUrl } from "@std/path";
 
 const root = fromFileUrl(new URL("..", import.meta.url)).replace(/[\\/]$/, "");
 
+/** Each module of the sign-in machine and of the control generated for it, and the name it is written to. */
+const MODULES: [string, string][] = [
+  ["src/lib/auth/auth.svelte.ts", "wrapper.svelte.js"],
+  ["src/lib/machines/auth/generated/typescript/auth/auth.svelte.ts", "control.svelte.js"],
+  ["src/lib/machines/auth/generated/typescript/auth/auth.ts", "control.js"],
+];
+const IMPORTS: [RegExp, string][] = [
+  [/from "[^"]*machines\/auth\/generated\/typescript\/auth\/auth\.svelte\.ts"/g, 'from "./control.svelte.js"'],
+  [/from "\.\/auth\.ts"/g, 'from "./control.js"'],
+];
+
 /** The sign-in machine, its types stripped by TypeScript and its runes compiled by Svelte, as a bundler would. */
 async function load(): Promise<typeof AuthClass> {
-  const ts = await Deno.readTextFile(`${root}/src/lib/auth/auth.svelte.ts`);
-  const plain = typescript.transpileModule(ts, {
-    compilerOptions: { target: typescript.ScriptTarget.ES2022, module: typescript.ModuleKind.ESNext },
-  }).outputText;
-  const js = compileModule(plain, { generate: "client", filename: "auth.svelte.js" }).js.code;
   const dir = await Deno.makeTempDir({ dir: root });
-  await Deno.writeTextFile(`${dir}/auth.js`, js);
-  const { Auth } = (await import(toFileUrl(join(dir, "auth.js")).href)) as { Auth: typeof AuthClass };
+  for (const [path, name] of MODULES) {
+    const ts = await Deno.readTextFile(`${root}/${path}`);
+    const plain = typescript.transpileModule(ts, {
+      compilerOptions: { target: typescript.ScriptTarget.ES2022, module: typescript.ModuleKind.ESNext },
+    }).outputText;
+    let js = name.includes(".svelte.")
+      ? compileModule(plain, { generate: "client", filename: name }).js.code
+      : plain;
+    for (const [from, to] of IMPORTS) js = js.replace(from, to);
+    await Deno.writeTextFile(`${dir}/${name}`, js);
+  }
+  const { Auth } = (await import(toFileUrl(join(dir, "wrapper.svelte.js")).href)) as { Auth: typeof AuthClass };
   await Deno.remove(dir, { recursive: true });
   return Auth;
 }

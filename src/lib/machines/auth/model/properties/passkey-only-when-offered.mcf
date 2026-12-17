@@ -1,0 +1,3 @@
+% A passkey is used only where one is offered: with no passkey configured, none is ever asked of the service. (The
+% placeholder state of codegen-init has none.)
+[true*.c_ask_passkey] false

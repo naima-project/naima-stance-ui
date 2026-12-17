@@ -1,0 +1,3 @@
+% No input of the person is taken while a check is under way: between a question to the service and its answer,
+% nothing but the answer happens.
+[true*.(c_ask_password || c_ask_passkey || c_ask_code).(!(c_signed_in || c_need_code || c_unanswered || exists f: Field . c_refused(f)))*.(c_password(true, true) || c_password(true, false) || c_password(false, true) || c_password(false, false) || c_passkey || exists g: Bool . c_code(g) || c_back)] false

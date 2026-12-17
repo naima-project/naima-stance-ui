@@ -2,14 +2,18 @@
 // one. It is app state, so it is a machine in the store and moves only through its transitions; checking what
 // was entered is the business of its outputs, since only the service knows the answer.
 //
-// Written directly as a .svelte.ts class, without an mCRL2 model: five states in one line (credentials,
-// checking, code, checking the code, signed in), and its one concurrency, a reply arriving while another attempt
-// is under way, cannot happen, because no input is allowed while a reply is awaited.
+// Its control (which step follows which, when a field is refused, that no input is taken while a reply is awaited) is
+// a model, src/lib/machines/auth/model, with its properties checked, and the machine is generated from it by
+// naima-codegen. This file keeps what the model has no data for and nothing else decides: the username, the words of an
+// error, and the calls to the outputs, whose replies come back as the machine's inputs.
 //
 // What it never does, by design (WCAG 2.2 SC 3.3.8, accessible authentication): it asks no puzzle, no CAPTCHA and
 // nothing to remember or transcribe beyond the password, which a password manager can fill, and the one-time
 // code, which the browser can fill from a message. It never keeps the password: it is passed to its outputs and
 // dropped. It keeps the username, so a later step never asks for it again.
+
+import { Auth as Control } from "../machines/auth/generated/typescript/auth/auth.svelte.ts";
+import type { Field, Step_ } from "../machines/auth/generated/typescript/auth/auth.svelte.ts";
 
 export type AuthStep = "credentials" | "checking" | "code" | "checking-code" | "signed-in";
 
@@ -52,44 +56,81 @@ export type AuthEvent =
   | { type: "code" }
   | { type: "back" };
 
+const STEPS: Record<Step_, AuthStep> = {
+  CREDENTIALS: "credentials",
+  CHECKING: "checking",
+  CODE: "code",
+  CHECKING_CODE: "checking-code",
+  SIGNED_IN: "signed-in",
+};
+const FIELDS: Record<Field, AuthField | null> = {
+  NO_FIELD: null,
+  F_USERNAME: "username",
+  F_PASSWORD: "password",
+  F_CODE: "code",
+};
+const ASKED: Record<AuthField, Field> = { username: "F_USERNAME", password: "F_PASSWORD", code: "F_CODE" };
+
 export class Auth {
-  #step: AuthStep = $state("credentials");
-  #error: string | null = $state(null);
-  #field: AuthField | null = $state(null);
   #username = $state("");
+  /** The words of the service's own refusal, shown while the machine's error is a refusal. */
+  #refusal = $state("");
   readonly view: AuthView;
+  readonly #control: Control;
   readonly #outputs: AuthOutputs;
+  /** The question the machine asked the outputs, whose reply is awaited; null in the reply is no answer at all. */
+  #asked: Promise<AuthReply | null> | null = null;
+  #call: (() => Promise<AuthReply>) | null = null;
 
   constructor(outputs: AuthOutputs) {
     this.#outputs = outputs;
-    const self = () => ({ step: this.#step, error: this.#error, field: this.#field, username: this.#username });
-    const passkey = typeof outputs.passkey === "function";
+    this.#control = new Control({ passkey: typeof outputs.passkey === "function" }, {
+      askPassword: () => this.#ask(this.#call!),
+      askPasskey: () => this.#ask(() => outputs.passkey!()),
+      askCode: () => this.#ask(this.#call!),
+    });
+    const control = this.#control;
+    const self = this;
     this.view = {
       get step() {
-        return self().step;
+        return STEPS[control.view.step];
       },
       get error() {
-        return self().error;
+        switch (control.view.err) {
+          case "NO_ERROR":
+            return null;
+          case "ENTER_USERNAME":
+            return "Enter your username.";
+          case "ENTER_PASSWORD":
+            return "Enter your password.";
+          case "ENTER_CODE":
+            return "Enter the code you received.";
+          case "REFUSED":
+            return self.#refusal;
+          case "UNANSWERED":
+            return "The service did not answer. Try again in a moment.";
+        }
       },
       get field() {
-        return self().field;
+        return FIELDS[control.view.field];
       },
       get username() {
-        return self().username;
+        return self.#username;
       },
-      passkey,
+      passkey: typeof outputs.passkey === "function",
     };
   }
 
   allowed(event: AuthEvent): boolean {
     switch (event.type) {
       case "password":
-        return this.#step === "credentials";
+        return this.#control.allowed({ type: "password", user: true, secret: true });
       case "passkey":
-        return this.#step === "credentials" && this.view.passkey;
+        return this.#control.allowed({ type: "passkey" });
       case "code":
+        return this.#control.allowed({ type: "code", given: true });
       case "back":
-        return this.#step === "code";
+        return this.#control.allowed({ type: "back" });
     }
   }
 
@@ -100,12 +141,11 @@ export class Auth {
   async password(username: string, password: string): Promise<boolean> {
     if (!this.allowed({ type: "password" })) return false;
     const name = username.trim();
-    if (!name) return this.#refuse({ result: "refused", error: "Enter your username.", field: "username" });
-    if (!password) return this.#refuse({ result: "refused", error: "Enter your password.", field: "password" });
+    this.#call = () => this.#outputs.password(name, password);
+    this.#control.password(name !== "", password !== "");
+    if (!name || !password) return false;
     this.#username = name;
-    this.#step = "checking";
-    this.#settle(await this.#ask(() => this.#outputs.password(name, password)), "credentials");
-    return true;
+    return await this.#settle();
   }
 
   /**
@@ -113,10 +153,8 @@ export class Auth {
    * @person
    */
   async passkey(): Promise<boolean> {
-    if (!this.allowed({ type: "passkey" }) || !this.#outputs.passkey) return false;
-    this.#step = "checking";
-    this.#settle(await this.#ask(() => this.#outputs.passkey!()), "credentials");
-    return true;
+    if (!this.#control.passkey()) return false;
+    return await this.#settle();
   }
 
   /**
@@ -126,43 +164,39 @@ export class Auth {
   async code(code: string): Promise<boolean> {
     if (!this.allowed({ type: "code" })) return false;
     const given = code.replace(/\s+/g, "");
-    if (!given) return this.#refuse({ result: "refused", error: "Enter the code you received.", field: "code" });
-    this.#step = "checking-code";
-    this.#settle(await this.#ask(() => this.#outputs.code(given)), "code");
-    return true;
+    this.#call = () => this.#outputs.code(given);
+    this.#control.code(given !== "");
+    if (!given) return false;
+    return await this.#settle();
   }
 
   /** Leaves the code step for the credentials, to sign in another way. */
   back(): boolean {
-    if (!this.allowed({ type: "back" })) return false;
-    this.#step = "credentials";
-    this.#error = null;
-    this.#field = null;
-    return true;
+    return this.#control.back();
   }
 
-  async #ask(call: () => Promise<AuthReply>): Promise<AuthReply> {
-    try {
-      return await call();
-    } catch {
-      return { result: "refused", error: "The service did not answer. Try again in a moment." };
-    }
+  /** What the machine asks of the service: the call is made now, its reply is awaited by #settle. */
+  #ask(call: () => Promise<AuthReply>): void {
+    this.#asked = (async () => {
+      try {
+        return await call();
+      } catch {
+        return null;
+      }
+    })();
   }
 
-  #refuse(reply: AuthReply & { result: "refused" }): false {
-    this.#error = reply.error;
-    this.#field = reply.field ?? null;
-    return false;
-  }
-
-  #settle(reply: AuthReply, back: "credentials" | "code") {
-    this.#error = null;
-    this.#field = null;
-    if (reply.result === "signed-in") this.#step = "signed-in";
-    else if (reply.result === "code") this.#step = "code";
+  /** Waits for the service's reply to the question just asked and gives it to the machine as its input. */
+  async #settle(): Promise<boolean> {
+    const reply = await this.#asked!;
+    this.#asked = null;
+    if (reply === null) this.#control.unanswered();
+    else if (reply.result === "signed-in") this.#control.signedIn();
+    else if (reply.result === "code") this.#control.needCode();
     else {
-      this.#step = back;
-      this.#refuse(reply);
+      this.#refusal = reply.error;
+      this.#control.refused(reply.field ? ASKED[reply.field] : "NO_FIELD");
     }
+    return true;
   }
 }

@@ -1,0 +1,55 @@
+% core.mcrl2 -- the draggable gesture's control, as one linear process (naima-codegen docs/spec.md §3.5).
+%
+% The handle is held (DRAGGING) or not (IDLE). While it is held, the pointer travelling the thing's own height
+% or width is a travel; a button or an arrow key is a nudge, held or not. Either asks for a move in a direction,
+% and the move is reported (the output c_move) only when it is permitted: the direction is one the thing can move
+% in and the caller's canMove says yes now. That verdict is the argument ok, which the component computes from
+% what it alone knows. A press while held starts the drag again (another pointer), and the release of a handle
+% that is not held is not an input: the component hears no press to release.
+%
+%@ui begin
+% title     The draggable gesture, held or not
+% intro     A thing can be moved by dragging its handle, and always also by a button or an arrow key. A drag reports one move each time the pointer has travelled the thing's own size; a move that is not permitted is never reported.
+%@ui end
+%
+sort Dir  = struct UP | DOWN | LEFT | RIGHT;
+sort Mode = struct IDLE | DRAGGING;
+sort Todo = struct NONE | T_MOVE(td: Dir)?is_move;
+
+act  c_press, c_release;
+     c_travel, c_nudge: Dir # Bool;
+     c_move: Dir;
+
+proc Core(mode: Mode, todo: Todo) =
+% ---- inputs: the person
+%@input
+    (todo == NONE) ->
+      c_press . Core(mode = DRAGGING)
+%@input
+  + (todo == NONE && mode == DRAGGING) ->
+      c_release . Core(mode = IDLE)
+%@input
+  + sum d: Dir . (todo == NONE && mode == DRAGGING) ->
+      c_travel(d, true) . Core(todo = T_MOVE(d))
+%@input
+  + sum d: Dir . (todo == NONE && mode == DRAGGING) ->
+      c_travel(d, false) . Core()
+%@input
+  + sum d: Dir . (todo == NONE) ->
+      c_nudge(d, true) . Core(todo = T_MOVE(d))
+%@input
+  + sum d: Dir . (todo == NONE) ->
+      c_nudge(d, false) . Core()
+
+% ---- outputs: what the gesture reports
+%@order 1
+  + is_move(todo) -> c_move(td(todo)) . Core(todo = NONE)
+
+%@observers
+  + delta;
+%
+%@say press: "take the handle" | "The person presses the handle. The drag starts."
+%@say release: "let it go" | "The person lets go of the handle. The drag ends."
+%@say travel: "drag by a step" | "The pointer has travelled the thing's own size in a direction. The move is reported when it is permitted."
+%@say nudge: "press a button or an arrow key" | "A button or an arrow key asks for a move, held or not. The move is reported when it is permitted."
+%@say move: "report the move" | "The caller is told the thing moved one place in a direction."

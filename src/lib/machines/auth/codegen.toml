@@ -1,0 +1,88 @@
+# The sign-in machine's control (naima-codegen docs/spec.md §3.6), generated as TypeScript and a Svelte 5 machine.
+# The step of signing in, the kind of error shown and the field it is about. The username, the password, the code and
+# the words of the service's own refusal are data, kept beside the machine by auth.svelte.ts; the machine is told
+# whether each field was given and what the service answered.
+mcrl2_version = "202607.0"
+id_sorts = []
+
+[project]
+backends = ["typescript"]
+typescript_module = "auth"
+
+[[parameter]]
+name = "passkey"
+role = "config"
+
+[[parameter]]
+name = "step"
+role = "scalar"
+
+[[parameter]]
+name = "err"
+role = "scalar"
+
+[[parameter]]
+name = "field"
+role = "scalar"
+
+[[parameter]]
+name = "todo"
+role = "scalar"
+
+[[action]]
+label = "c_password"
+kind = "input"
+args = ["user", "secret"]
+
+[[action]]
+label = "c_passkey"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_code"
+kind = "input"
+args = ["given"]
+
+[[action]]
+label = "c_back"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_signed_in"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_need_code"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_refused"
+kind = "input"
+args = ["field"]
+
+[[action]]
+label = "c_unanswered"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_ask_password"
+kind = "output"
+args = []
+
+[[action]]
+label = "c_ask_passkey"
+kind = "output"
+args = []
+
+[[action]]
+label = "c_ask_code"
+kind = "output"
+args = []
+
+[systems.groups]
+small = ["offered", "lacking"]

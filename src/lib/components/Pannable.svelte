@@ -7,10 +7,15 @@
      it is released is a click and reaches what is under it; one that travels further pans, and the click that
      follows its release is swallowed, so a drag never picks anything. A press on an element that matches `ignore`
      (a control with a drag of its own) never pans. The box shows a grab cursor, grabbing while it pans, and selects
-     no text. -->
+     no text.
+
+     Whether a press is under way, whether the box pans and whether the next click is swallowed is a machine generated
+     by naima-codegen from the model in ../machines/pannable/model. What stays here is what it cannot know: which
+     events are eligible, how far the pointer travelled and where the box scrolls. -->
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
+  import { Pannable as Gesture } from "../machines/pannable/generated/typescript/pannable/pannable.svelte.ts";
 
   interface Props extends HTMLAttributes<HTMLDivElement> {
     /** What the box shows, as people call it: the box is a region named after it. */
@@ -28,40 +33,47 @@
 
   /** How far a press may travel, in CSS px, and still be a click. */
   const SLOP = 4;
-  /** Where the press started and the box's scroll then, while a press lasts: this component's own UI state. */
+  /** Where the press started and the box's scroll then, while a press lasts: the geometry, not the machine's. */
   let from: { x: number; y: number; left: number; id: number } | null = null;
-  let panning = $state(false);
-  let swallow = false;
+  /** The event being handled, for the machine's outputs, which act on it. */
+  let current: PointerEvent | MouseEvent | null = null;
+
+  const gesture = new Gesture({}, {
+    capture: () => box?.setPointerCapture((current as PointerEvent).pointerId),
+    scroll: () => {
+      if (box && from && current) box.scrollLeft = from.left - (current.clientX - from.x);
+    },
+    swallow: () => {
+      current?.stopPropagation();
+      current?.preventDefault();
+    },
+  });
+  const panning = $derived(gesture.view.mode === "PANNING");
 
   function onpointerdown(event: PointerEvent) {
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     if (ignore && (event.target as Element).closest?.(ignore)) return;
     from = { x: event.clientX, y: event.clientY, left: box?.scrollLeft ?? 0, id: event.pointerId };
+    gesture.press();
   }
 
   function onpointermove(event: PointerEvent) {
     if (!from || event.pointerId !== from.id || !box) return;
-    const dx = event.clientX - from.x;
-    if (!panning && Math.hypot(dx, event.clientY - from.y) < SLOP) return;
-    if (!panning) {
-      panning = true;
-      box.setPointerCapture(event.pointerId);
-    }
-    box.scrollLeft = from.left - dx;
+    current = event;
+    gesture.move(Math.hypot(event.clientX - from.x, event.clientY - from.y) >= SLOP);
+    current = null;
   }
 
   function onpointerup(event: PointerEvent) {
     if (!from || event.pointerId !== from.id) return;
-    swallow = panning;
     from = null;
-    panning = false;
+    gesture.release();
   }
 
   function onclickcapture(event: MouseEvent) {
-    if (!swallow) return;
-    swallow = false;
-    event.stopPropagation();
-    event.preventDefault();
+    current = event;
+    gesture.click();
+    current = null;
   }
 </script>
 

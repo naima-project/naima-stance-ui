@@ -1,0 +1,8 @@
+% observers.mcrl2 -- state invariants of the pannable's control, for verification only (docs/spec.md §3.9.2).
+% @act
+act o_unfinished, o_stray;
+% @summands
+  % at the end of a step the box has been told everything
+  + (QUIESCENT && todo != NONE) -> o_unfinished . Core()
+  % a click is swallowed only after a pan: panning needs a press
+  + (mode == IDLE && todo != NONE && todo != T_EAT) -> o_stray . Core()

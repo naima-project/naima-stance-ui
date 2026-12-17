@@ -1,0 +1,2 @@
+% Being signed in is final: after it, nothing else happens.
+[true*.c_signed_in.true] false

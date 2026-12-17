@@ -1,0 +1,3 @@
+% A missing field is refused at once and the person stays where they were: the credentials are not asked of the
+% service for an empty username.
+[true*.(c_password(false, false) || c_password(false, true))] [c_ask_password] false

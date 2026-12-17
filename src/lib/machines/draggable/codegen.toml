@@ -1,0 +1,46 @@
+# The draggable gesture's control (naima-codegen docs/spec.md §3.6), generated as TypeScript and a Svelte 5 machine.
+# Whether the handle is held, and which moves are reported: the pointer's geometry (how far it travelled, the
+# thing's size) and the caller's rules (the directions it can move in, canMove) stay in the component, which tells
+# the machine each move's verdict.
+mcrl2_version = "202607.0"
+id_sorts = []
+
+[project]
+backends = ["typescript"]
+typescript_module = "draggable"
+
+[[parameter]]
+name = "mode"
+role = "scalar"
+
+[[parameter]]
+name = "todo"
+role = "scalar"
+
+[[action]]
+label = "c_press"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_release"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_travel"
+kind = "input"
+args = ["dir", "ok"]
+
+[[action]]
+label = "c_nudge"
+kind = "input"
+args = ["dir", "ok"]
+
+[[action]]
+label = "c_move"
+kind = "output"
+args = ["dir"]
+
+[systems.groups]
+small = ["one"]

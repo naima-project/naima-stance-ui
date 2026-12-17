@@ -1,0 +1,2 @@
+% A move that is not permitted is never reported: what a travel or a nudge is told is not permitted is followed by no move.
+forall d: Dir . [true*.(c_travel(d, false) || c_nudge(d, false)).c_move(d)] false

@@ -1,0 +1,2 @@
+% offered: the service has a passkey to offer.
+eqn I_passkey(@I) = true;

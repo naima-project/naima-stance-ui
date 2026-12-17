@@ -1,0 +1,3 @@
+% A drag travels only while the handle is held: no travel before the first press, nor after a release until the next press.
+[(!c_press)*.exists d: Dir, b: Bool . c_travel(d, b)] false
+&& [true*.c_release.(!c_press)*.exists d: Dir, b: Bool . c_travel(d, b)] false

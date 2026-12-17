@@ -1,0 +1,2 @@
+% codegen-init.mcrl2 -- the sign-in's initial state (docs/spec.md §3.1.1); passkey = false is a placeholder for the configuration.
+init Core(false, CREDENTIALS, NO_ERROR, NO_FIELD, NONE);

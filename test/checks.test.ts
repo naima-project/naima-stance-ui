@@ -1,5 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { runChecks } from "../checks/run.ts";
+import { checkImports } from "../checks/imports.ts";
 import { ICON_SETS, iconSource } from "../checks/icons.ts";
 import { fromFileUrl } from "@std/path";
 
@@ -302,4 +303,18 @@ Deno.test("a theme made for more contrast is held to 7:1 for text, and the token
   ) {
     assert(css.includes(query), query);
   }
+});
+
+Deno.test("a widget may import the machine generated for it, and no other module", () => {
+  const rules = {
+    widget: true,
+    isStore: () => false,
+    isWidgetIndex: () => false,
+    packages: [],
+  };
+  const gesture =
+    `<script lang="ts">import { Draggable } from "../machines/draggable/generated/typescript/draggable/draggable.svelte.ts";</script>`;
+  assertEquals(checkImports("src/lib/components/Draggable.svelte", gesture, rules), []);
+  const other = `<script lang="ts">import { x } from "../machines/draggable/draggable.svelte.ts";</script>`;
+  assertEquals(checkImports("src/lib/components/Draggable.svelte", other, rules).length, 1);
 });

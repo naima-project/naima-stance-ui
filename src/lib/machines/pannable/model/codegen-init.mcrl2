@@ -1,0 +1,2 @@
+% codegen-init.mcrl2 -- the pannable's initial state: no press, no click to swallow, nothing to do.
+init Core(IDLE, false, NONE);

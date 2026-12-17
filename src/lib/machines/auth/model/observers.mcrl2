@@ -1,0 +1,8 @@
+% observers.mcrl2 -- state invariants of the sign-in's control, for verification only (docs/spec.md §3.9.2).
+% @act
+act o_unasked, o_error;
+% @summands
+  % at the end of a step the service has been asked everything
+  + (QUIESCENT && todo != NONE) -> o_unasked . Core()
+  % an error is shown only in the steps where a person can act on it, and never once signed in
+  + (step == SIGNED_IN && err != NO_ERROR) -> o_error . Core()

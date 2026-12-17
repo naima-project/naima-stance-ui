@@ -1,0 +1,60 @@
+# The pannable gesture's control (naima-codegen docs/spec.md §3.6), generated as TypeScript and a Svelte 5 machine.
+# Whether a press is under way, whether the box pans, and whether the click that follows a pan is swallowed. How far
+# the pointer travelled, where the box scrolls to and which events are eligible stay in the component, which tells
+# the machine whether a move has gone further than a click's slop.
+mcrl2_version = "202607.0"
+id_sorts = []
+
+[project]
+backends = ["typescript"]
+typescript_module = "pannable"
+
+[[parameter]]
+name = "mode"
+role = "scalar"
+
+[[parameter]]
+name = "swallow"
+role = "scalar"
+
+[[parameter]]
+name = "todo"
+role = "scalar"
+
+[[action]]
+label = "c_press"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_move"
+kind = "input"
+args = ["far"]
+
+[[action]]
+label = "c_release"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_click"
+kind = "input"
+args = []
+
+[[action]]
+label = "c_capture"
+kind = "output"
+args = []
+
+[[action]]
+label = "c_scroll"
+kind = "output"
+args = []
+
+[[action]]
+label = "c_swallow"
+kind = "output"
+args = []
+
+[systems.groups]
+small = ["one"]

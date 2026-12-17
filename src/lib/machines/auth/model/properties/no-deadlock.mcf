@@ -1,0 +1,2 @@
+% Signing in ends only by being signed in: until the service lets the person in, every state has a next step.
+[(!c_signed_in)*]<true>true

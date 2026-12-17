@@ -1,0 +1,2 @@
+% A pan swallows one click, not two: after a swallow, the next click before a release passes.
+[true*.c_swallow.(!c_release)*.c_click.c_swallow] false

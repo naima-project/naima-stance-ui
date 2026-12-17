@@ -1,0 +1,2 @@
+# policy.toml -- the sign-in's policy (naima-codegen docs/spec.md §3.7.1): at most one output is enabled at a time (the pending question), so the order only names them.
+order = ["c_ask_password", "c_ask_passkey", "c_ask_code"]

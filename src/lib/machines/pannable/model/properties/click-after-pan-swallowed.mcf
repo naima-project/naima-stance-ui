@@ -1,0 +1,3 @@
+% The click that follows the release of a pan is swallowed: after a far move, whatever follows, the release and then
+% the first click (before a new press) is answered by a swallow.
+[true*.c_move(true).(!c_release)*.c_release.(!(c_press || c_click))*.c_click] <c_swallow> true

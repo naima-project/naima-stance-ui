@@ -1,0 +1,2 @@
+% A permitted travel or nudge reports its move before anything else happens.
+forall d: Dir . [true*.(c_travel(d, true) || c_nudge(d, true))] <c_move(d)> true

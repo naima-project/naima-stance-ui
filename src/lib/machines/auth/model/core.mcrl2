@@ -1,0 +1,89 @@
+% core.mcrl2 -- the sign-in machine's control, as one linear process (naima-codegen docs/spec.md §3.5).
+%
+% Signing in goes through five steps: the credentials are asked (CREDENTIALS), the service checks them (CHECKING), a
+% one-time code is asked (CODE), the service checks the code (CHECKING_CODE), and the person is in (SIGNED_IN). A
+% username and a password, or a passkey when the machine is configured with one, leave the credentials; a missing
+% username or password is refused at once, with the field it is about, and the step stays. The service answers
+% each check with one of: signed in, a code is needed, refused (with the field it is about, or none), or no answer
+% at all; a refusal or no answer returns to the step the check came from, with the error to show. While a check is
+% under way nothing the person does is taken, so a reply never meets another attempt. The username is kept by
+% the component's data, the password never is, and no step asks a puzzle (WCAG 2.2 SC 3.3.8).
+%
+%@ui begin
+% title     Signing in with a password, a passkey and a one-time code
+% intro     The person gives a username and a password, or uses a passkey. The service may ask for a one-time code. Each answer of the service is signed in, a code is needed, or refused with the field it is about.
+%@ui end
+%
+sort Step  = struct CREDENTIALS | CHECKING | CODE | CHECKING_CODE | SIGNED_IN;
+sort Err   = struct NO_ERROR | ENTER_USERNAME | ENTER_PASSWORD | ENTER_CODE | REFUSED | UNANSWERED;
+sort Field = struct NO_FIELD | F_USERNAME | F_PASSWORD | F_CODE;
+sort Todo  = struct NONE | ASK_PASSWORD | ASK_PASSKEY | ASK_CODE;
+
+act  c_password: Bool # Bool;
+     c_code: Bool;
+     c_refused: Field;
+     c_passkey, c_back, c_signed_in, c_need_code, c_unanswered,
+     c_ask_password, c_ask_passkey, c_ask_code;
+
+proc Core(passkey: Bool, step: Step, err: Err, field: Field, todo: Todo) =
+% ---- inputs: the person
+%@input
+    (todo == NONE && step == CREDENTIALS) ->
+      c_password(false, false) . Core(err = ENTER_USERNAME, field = F_USERNAME)
+%@input
+  + (todo == NONE && step == CREDENTIALS) ->
+      c_password(false, true) . Core(err = ENTER_USERNAME, field = F_USERNAME)
+%@input
+  + (todo == NONE && step == CREDENTIALS) ->
+      c_password(true, false) . Core(err = ENTER_PASSWORD, field = F_PASSWORD)
+%@input
+  + (todo == NONE && step == CREDENTIALS) ->
+      c_password(true, true) . Core(step = CHECKING, todo = ASK_PASSWORD)
+%@input
+  + (todo == NONE && step == CREDENTIALS && passkey) ->
+      c_passkey . Core(step = CHECKING, todo = ASK_PASSKEY)
+%@input
+  + (todo == NONE && step == CODE) ->
+      c_code(false) . Core(err = ENTER_CODE, field = F_CODE)
+%@input
+  + (todo == NONE && step == CODE) ->
+      c_code(true) . Core(step = CHECKING_CODE, todo = ASK_CODE)
+%@input
+  + (todo == NONE && step == CODE) ->
+      c_back . Core(step = CREDENTIALS, err = NO_ERROR, field = NO_FIELD)
+% ---- inputs: the service's answer to a check
+%@input
+  + (todo == NONE && (step == CHECKING || step == CHECKING_CODE)) ->
+      c_signed_in . Core(step = SIGNED_IN, err = NO_ERROR, field = NO_FIELD)
+%@input
+  + (todo == NONE && (step == CHECKING || step == CHECKING_CODE)) ->
+      c_need_code . Core(step = CODE, err = NO_ERROR, field = NO_FIELD)
+%@input
+  + sum f: Field . (todo == NONE && (step == CHECKING || step == CHECKING_CODE)) ->
+      c_refused(f) . Core(step = if(step == CHECKING, CREDENTIALS, CODE), err = REFUSED, field = f)
+%@input
+  + (todo == NONE && (step == CHECKING || step == CHECKING_CODE)) ->
+      c_unanswered . Core(step = if(step == CHECKING, CREDENTIALS, CODE), err = UNANSWERED, field = NO_FIELD)
+
+% ---- outputs: what the service is asked
+%@order 1
+  + (todo == ASK_PASSWORD) -> c_ask_password . Core(todo = NONE)
+%@order 1
+  + (todo == ASK_PASSKEY) -> c_ask_passkey . Core(todo = NONE)
+%@order 1
+  + (todo == ASK_CODE) -> c_ask_code . Core(todo = NONE)
+
+%@observers
+  + delta;
+%
+%@say password: "give a username and a password" | "The person gives them, or leaves one empty and is told which."
+%@say passkey: "use a passkey" | "The person signs in with a passkey, when one is offered."
+%@say code: "give the one-time code" | "The person gives the code the service asked for, or leaves it empty and is told so."
+%@say back: "go back to the credentials" | "The person leaves the code step to sign in another way."
+%@say signed_in: "the service lets them in" | "The service accepts what was checked."
+%@say need_code: "the service asks for a code" | "The service wants a one-time code before it lets the person in."
+%@say refused: "the service refuses" | "The service refuses, with the field it is about or none."
+%@say unanswered: "the service does not answer" | "The service did not answer; the person is asked to try again."
+%@say ask_password: "check the username and password" | "The service is asked to check them."
+%@say ask_passkey: "check the passkey" | "The service is asked to check the passkey."
+%@say ask_code: "check the code" | "The service is asked to check the code."

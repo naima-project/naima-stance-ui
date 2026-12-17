@@ -1,0 +1,2 @@
+# policy.toml -- the draggable's policy (naima-codegen docs/spec.md §3.7.1): one output, the move reported.
+order = ["c_move"]

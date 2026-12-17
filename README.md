@@ -284,6 +284,14 @@ anything; a press on what `ignore` matches never pans. A touch or a pen scrolls 
 <Pannable label="Timeline" bind:box bind:width ignore=".handle">{@render drawing()}</Pannable>
 ```
 
+The control of the two gestures and of the sign-in machine is modelled, not written by hand. Each has an mCRL2 model in
+`src/lib/machines/<name>/model/` (`draggable`, `pannable`, `auth`) with its properties in `model/properties/`, and the
+code naima-codegen generated from it in `generated/typescript/`, which the widget or `auth.svelte.ts` uses and `adopt`
+copies to `<to>/machines/`. What the models have no data for stays in the widget: the pointer's geometry, which events
+are eligible, how far the box scrolls, the username and the words of an error. The properties are checked with
+`sh src/lib/machines/check.sh`, and the generated code against the models with
+`naima-codegen check-refinement --project src/lib/machines/<name>`.
+
 `Auth` is the sign-in form, and the only place a password or a one-time code is asked for. It is built from `Field`,
 `Checkbox`, `Button` and `Text`: a username field (`autocomplete="username"`, with `webauthn` when a passkey is
 offered), a password field (`autocomplete="current-password"`) whose text can be shown, a button for a passkey, and a

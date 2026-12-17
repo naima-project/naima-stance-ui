@@ -1,0 +1,165 @@
+{
+  "files": {
+    "model/core-probe.mcrl2": "375582e813541a647ec296d7ba00eae8da5296754a3b0bd743e5a65c983c81a0",
+    "model/core-refined.mcrl2": "b0ed81f02169c433a1be094fb56864ce7cc173082b75a1844f9582fe81445583",
+    "model/probe.mcf": "3be070966ad42063bb1c1f7872a3d444f830eadfecbbf12d2d2e7398c05afdb3",
+    "model/systems/small-model.mcrl2": "5445716ccfc26a15374475dd67c33ccd8c77d7063220c86e82fafbc9efc3752c",
+    "model/systems/small-probe.mcrl2": "403b9cb63a7bf1a256f42669cee9f6ea22ad596febe4a107ef3e0a9af668cb9d",
+    "model/systems/small-refined.mcrl2": "113bbddb60ca4ead1d469b0e593935f1932322b1228cdd839ff428dff2dfa328",
+    "typescript/auth/auth.svelte.ts": "8d60c3e1d0e0bbbb907bc1819ec6b7972dbc1bbbdb818b088530dea1f6b061a0",
+    "typescript/auth/auth.ts": "effcbcf95070ac3ff1a79d62fe8bcc6821f067e6fcf7fa41e4e65040ed5152b1"
+  },
+  "generator": {
+    "naima-codegen": "f98de0e86254a8be9c135a41da453f6c724855eb4253e0ce982a76c2b45e1fe6",
+    "naima_codegen/__init__.py": "47f989f1fcdec27178005b515d46628a31d15cad8e4aac4dcecd1c5d13ad1723",
+    "naima_codegen/__main__.py": "91a1938b6924036e98a7032ef2188a78fb6467ab6df6876b40443836ea26099d",
+    "naima_codegen/aterm.py": "c412a1cdb5cf139db51e89bcea35f756ac2103b68b25c683254448b358d4018f",
+    "naima_codegen/checks.py": "ee8337c1b83646f4599737f15ee44fe5e1c4259078237e9cfaec47ca4e34a206",
+    "naima_codegen/cli.py": "9f27f695a7a44220308c1dad453eb059ee9e4028440c5d198c25c69ada3a405a",
+    "naima_codegen/config.py": "7d951f079d88582f57b49e67144b369280ad53919a606ba553300587c8e62e9b",
+    "naima_codegen/errors.py": "d567bb7bde05acb085aa0867ffbb56b7f2ccddc7aab2eb82357099724b9c4eca",
+    "naima_codegen/evaluate.py": "6bff0cf0c273062497f75bc78aea9ffe1abe0f84a3754549bb49b31e9446b0e0",
+    "naima_codegen/expr.py": "e36596d0f1551444b42b69ce051c748187c6cd5f5a13ca451ab3a8386a7a7294",
+    "naima_codegen/frontend.py": "d29d15e7acd70bb73c0bf3eb097fc250647503275d636463a1a8cd4214114e68",
+    "naima_codegen/functions.py": "8cf8fbb9aea0544aaf49724e465b354de90d6b3fda018a5dd8b912c849252c3d",
+    "naima_codegen/header.py": "c545202fc26a6a400591064480be77b3df5855ee88ab36b450bd9e053bfd4493",
+    "naima_codegen/layout.py": "0837de68267bc4585bb9aba1122b13160d6809531aa412e38861fb4157feebbd",
+    "naima_codegen/looprs.py": "1ad4717b890de19c88953d27f80c576e2b441315b013b76b331e6f51cae612cc",
+    "naima_codegen/lower.py": "8ccdfb9a5cb585640d7e382c4fae94266e92dab02a75d4480075b8978c8d25fe",
+    "naima_codegen/lps.py": "a3d47d2d68b4d8e04d2299981129ac240a8df4f852db731cebb571fb9e975497",
+    "naima_codegen/outputs.py": "32cd626f9430a585d04a15e994fab7443ef30d993dc0441a6f16081dacbe5b0e",
+    "naima_codegen/policy.py": "8e6e45f3f71af347d94acebfd0c6a621a231fb5f391df5bd2b6f6e86ffe9e82a",
+    "naima_codegen/project.py": "337a0f52400055c90b560625a603b0178604ef64749c6e288f2a0016372f0a40",
+    "naima_codegen/pyback.py": "6e6f581a015e8c77076eb0dcf91d1b5b2a9c62594954fd240f527a13dbfbbde4",
+    "naima_codegen/refine.py": "53ed4840a4d9f8b6de9757262cfb7102ec2abff542831c22c322d83d5a08b5f7",
+    "naima_codegen/render.py": "8a5f47bd336590430275ece48c3c09e3a5f79c88e4bac24d5ca44e910bf1efff",
+    "naima_codegen/rustback.py": "8dedb28d0d2900516d2a130322873311765d8e5f699590adf15485cb7194b354",
+    "naima_codegen/sortedlists.py": "ca78229145d99c4fac84bd5f64634ccc154ba1a1a1d1ac1270095474e8f9449c",
+    "naima_codegen/source.py": "df13d79547280ceda93475354652579263db29153abe01c54441b6bc4f8501d2",
+    "naima_codegen/stepper.py": "a8b27c95f39f47a89668962722c05654dff3047166456cc0ff5903f84e451d4e",
+    "naima_codegen/systems.py": "dd7e07147f4dfa3cec80ac68cd50e58ef1aa57939a0304c680ba873c4fe8be46",
+    "naima_codegen/toolchain.py": "72159544f0a1cefd2902add26e0ea30a1783ce49aabbfb6d991a418455c464fd",
+    "naima_codegen/tsback.py": "49c806557a6e48f0498addda6c05761d2e9c826cb65048cd89bd47622d35a98e"
+  },
+  "inputs": {
+    "codegen.toml": "d6ff0f6464c1c2269ffbc5839a6346b95af9d5dcb3e3204229b7ddb51dc03525",
+    "model/codegen-init.mcrl2": "d3b3e9ac59036581907c79d2bfa630c7763f0b46446bf8f5ed026926d645b04c",
+    "model/core.mcrl2": "3e8d702be81de7359eb0795dcf92415caf1a86d42b4aa76a25111c169285c730",
+    "model/env.mcrl2": "37e277af4b5ee5747db4a449dcff2a613be3ea431c46af81cc2a8365aaa1e5ac",
+    "model/instances/lacking.mcrl2": "7957e29720e49cbaa774cce7ffc2760efbf287b54d68e743cf5a39d4af27fb1b",
+    "model/instances/offered.mcrl2": "1436b1f9b7d9b229c3ae18f1d0626adc8653ac363df62d2c974e774c3fbcf9b6",
+    "model/observers.mcrl2": "d7eb40445de55091ffbd736c1dec5fb6f1e449e98fd0ce55dccc8ccb934c10f1",
+    "model/policy.toml": "9220a48d459a03ab20c76cd40b321fb9509d34d0e9efb77fcde2174b7a3d6501"
+  },
+  "layout": {
+    "python": {},
+    "rust": {}
+  },
+  "stepper": {
+    "deferred": [],
+    "indexes": []
+  },
+  "summands": [
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_password",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_password#2",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_password#3",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_password#4",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_passkey",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_code",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_code#2",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_back",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_signed_in",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_need_code",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_refused",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "input",
+      "name": "c_unanswered",
+      "policy": null
+    },
+    {
+      "cost": [],
+      "kind": "output",
+      "name": "c_ask_password",
+      "policy": 0
+    },
+    {
+      "cost": [],
+      "kind": "output",
+      "name": "c_ask_passkey",
+      "policy": 1
+    },
+    {
+      "cost": [],
+      "kind": "output",
+      "name": "c_ask_code",
+      "policy": 2
+    }
+  ],
+  "systems": [
+    {
+      "group": "small",
+      "instances": [
+        "lacking",
+        "offered"
+      ]
+    }
+  ],
+  "toolset": "202607.0",
+  "walks": []
+}

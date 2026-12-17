@@ -1,0 +1,2 @@
+% A click is swallowed only after a pan: no swallow before the first capture of the pointer.
+[(!c_capture)*.c_swallow] false

@@ -1,0 +1,6 @@
+% observers.mcrl2 -- state invariants of the draggable's control, for verification only (docs/spec.md §3.9.2).
+% @act
+act o_unreported;
+% @summands
+  % at the end of a step every move asked for has been reported
+  + (QUIESCENT && todo != NONE) -> o_unreported . Core()
